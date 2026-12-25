@@ -47,11 +47,11 @@ function leerTipo(r, col, tipo, anios) {
 /** Lee el fichero entero → {anios, zonas: {código: {piso, casa}}} */
 export async function leerSerpavi(buf) {
   const libro = abrirXlsx(buf);
-  const zonas = {};
   let anios = [];
-  await Promise.all(HOJAS.map(async ([patron, clave]) => {
+  const partes = await Promise.all(HOJAS.map(async ([patron, clave]) => {
     const hoja = libro.hojas.find((h) => patron.test(h.nombre.trim()));
     if (!hoja) throw new Error(`SERPAVI: falta la hoja ${patron}`);
+    const zonas = {};
     let col;
     let c;
     let suyos;
@@ -70,8 +70,10 @@ export async function leerSerpavi(buf) {
       const prefijo = clave === 'CCAA' ? 'C' : clave === 'CPRO' ? 'P' : '';
       if (piso || casa) zonas[prefijo + String(r[c]).trim()] = { ...(piso && { piso }), ...(casa && { casa }) };
     });
+    return zonas;
   }));
-  return { anios: anios.map((a) => 2000 + Number(a)), zonas };
+  // Las hojas se leen a la vez, pero se juntan siempre en el mismo orden
+  return { anios: anios.map((a) => 2000 + Number(a)), zonas: Object.assign({}, ...partes) };
 }
 
 export async function bajarSerpavi(url) {
