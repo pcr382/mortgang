@@ -1,0 +1,1017 @@
+{
+ "periodo": "2026/3",
+ "fuente": "https://app.bde.es/csfwciu/csfwciuias/pub/InicioMenuWeb2.html",
+ "entidades": [
+  {
+   "codigo": "0019",
+   "nombre": "DEUTSCHE BANK, SOCIEDAD ANONIMA ESPAÑOLA",
+   "clase": "banco",
+   "fija": null,
+   "variable": {
+    "diferencial": 3.15,
+    "apertura": 0.65,
+    "tae": 4.03
+   }
+  },
+  {
+   "codigo": "0049",
+   "nombre": "BANCO SANTANDER, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 2.41,
+    "apertura": 0,
+    "tae": 2.43
+   },
+   "variable": {
+    "diferencial": 0.59,
+    "apertura": 0,
+    "tae": 2.95
+   }
+  },
+  {
+   "codigo": "0061",
+   "nombre": "BANCA MARCH, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 2.65,
+    "apertura": 1,
+    "tae": 2.68
+   },
+   "variable": {
+    "diferencial": 1.65,
+    "apertura": 1,
+    "tae": 3.85
+   }
+  },
+  {
+   "codigo": "0073",
+   "nombre": "OPEN BANK, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 2.4,
+    "apertura": 0,
+    "tae": 2.94
+   },
+   "variable": {
+    "diferencial": 0.65,
+    "apertura": 0,
+    "tae": 4
+   }
+  },
+  {
+   "codigo": "0078",
+   "nombre": "BANCA PUEYO, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 3.95,
+    "apertura": 1,
+    "tae": 6.18
+   },
+   "variable": {
+    "diferencial": 0.23,
+    "apertura": 0,
+    "tae": 5.7
+   }
+  },
+  {
+   "codigo": "0081",
+   "nombre": "BANCO DE SABADELL, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 4.8,
+    "apertura": 2.14,
+    "tae": 9.84
+   },
+   "variable": {
+    "diferencial": 1.4,
+    "apertura": 0,
+    "tae": 3.7
+   }
+  },
+  {
+   "codigo": "0128",
+   "nombre": "BANKINTER, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 3.2,
+    "apertura": 0,
+    "tae": 3.77
+   },
+   "variable": {
+    "diferencial": 0.5,
+    "apertura": 0,
+    "tae": 3.64
+   }
+  },
+  {
+   "codigo": "0182",
+   "nombre": "BANCO BILBAO VIZCAYA ARGENTARIA, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 2.35,
+    "apertura": 0,
+    "tae": 2.38
+   },
+   "variable": {
+    "diferencial": 1.4,
+    "apertura": 0,
+    "tae": 4.51
+   }
+  },
+  {
+   "codigo": "0186",
+   "nombre": "BANCO MEDIOLANUM, S.A.",
+   "clase": "banco",
+   "fija": null,
+   "variable": {
+    "diferencial": 0.79,
+    "apertura": 1,
+    "tae": 3.95
+   }
+  },
+  {
+   "codigo": "0198",
+   "nombre": "BANCO COOPERATIVO ESPAÑOL, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 2.3,
+    "apertura": 0,
+    "tae": 2.5
+   },
+   "variable": null
+  },
+  {
+   "codigo": "0200",
+   "nombre": "ANDBANK ESPAÑA BANCA PRIVADA, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 3.09,
+    "apertura": 0.06,
+    "tae": 3.09
+   },
+   "variable": null
+  },
+  {
+   "codigo": "0234",
+   "nombre": "CBNK BANCO DE COLECTIVOS, S.A.",
+   "clase": "banco",
+   "fija": null,
+   "variable": {
+    "diferencial": 1.9,
+    "apertura": 0.5,
+    "tae": 4.23
+   }
+  },
+  {
+   "codigo": "0235",
+   "nombre": "BANCO PICHINCHA ESPAÑA, S.A.",
+   "clase": "banco",
+   "fija": null,
+   "variable": {
+    "diferencial": 1,
+    "apertura": 0,
+    "tae": 4.03
+   }
+  },
+  {
+   "codigo": "1465",
+   "nombre": "ING BANK N.V. SUCURSAL EN ESPAÑA",
+   "clase": "sucursal",
+   "fija": {
+    "tipo": 4.3,
+    "apertura": 0,
+    "tae": 5.03
+   },
+   "variable": {
+    "diferencial": 0.8,
+    "apertura": 0,
+    "tae": 4.01
+   }
+  },
+  {
+   "codigo": "1490",
+   "nombre": "SINGULAR BANK, S.A.",
+   "clase": "banco",
+   "fija": null,
+   "variable": {
+    "diferencial": 0.85,
+    "apertura": 0.1,
+    "tae": 3.72
+   }
+  },
+  {
+   "codigo": "1544",
+   "nombre": "MYINVESTOR BANCO, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 3.7,
+    "apertura": 0.01,
+    "tae": 4.19
+   },
+   "variable": {
+    "diferencial": 1.01,
+    "apertura": 0,
+    "tae": 3.94
+   }
+  },
+  {
+   "codigo": "2045",
+   "nombre": "CAJA DE AHORROS Y M.P. DE ONTINYENT",
+   "clase": "caja",
+   "fija": {
+    "tipo": 2.55,
+    "apertura": 0,
+    "tae": 4.18
+   },
+   "variable": {
+    "diferencial": 1.44,
+    "apertura": 0,
+    "tae": 4.08
+   }
+  },
+  {
+   "codigo": "2056",
+   "nombre": "COLONYA - CAIXA D'ESTALVIS DE POLLENSA",
+   "clase": "caja",
+   "fija": {
+    "tipo": 3.7,
+    "apertura": 1,
+    "tae": 4
+   },
+   "variable": {
+    "diferencial": 1,
+    "apertura": 1,
+    "tae": 3.71
+   }
+  },
+  {
+   "codigo": "2080",
+   "nombre": "ABANCA CORPORACION BANCARIA, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 2.15,
+    "apertura": 0,
+    "tae": 2.83
+   },
+   "variable": {
+    "diferencial": 1.8,
+    "apertura": 0,
+    "tae": 3.6
+   }
+  },
+  {
+   "codigo": "2085",
+   "nombre": "IBERCAJA BANCO, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 1.95,
+    "apertura": 0,
+    "tae": 1.97
+   },
+   "variable": {
+    "diferencial": 1.6,
+    "apertura": 0,
+    "tae": 2.42
+   }
+  },
+  {
+   "codigo": "2095",
+   "nombre": "KUTXABANK, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 2.25,
+    "apertura": 0,
+    "tae": 2.27
+   },
+   "variable": {
+    "diferencial": 1.55,
+    "apertura": 0,
+    "tae": 4.67
+   }
+  },
+  {
+   "codigo": "2100",
+   "nombre": "CAIXABANK, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 2.65,
+    "apertura": 0,
+    "tae": 2.68
+   },
+   "variable": {
+    "diferencial": 3.1,
+    "apertura": 0,
+    "tae": 6.29
+   }
+  },
+  {
+   "codigo": "2103",
+   "nombre": "UNICAJA BANCO, S.A.",
+   "clase": "banco",
+   "fija": {
+    "tipo": 3.3,
+    "apertura": 0,
+    "tae": 3.35
+   },
+   "variable": {
+    "diferencial": 1.45,
+    "apertura": 0,
+    "tae": 4.4
+   }
+  },
+  {
+   "codigo": "3001",
+   "nombre": "CAJA R. DE ALMENDRALEJO, S.C.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.45,
+    "apertura": 1,
+    "tae": 2.72
+   },
+   "variable": {
+    "diferencial": 0,
+    "apertura": 0,
+    "tae": 2.53
+   }
+  },
+  {
+   "codigo": "3005",
+   "nombre": "CAJA RURAL CENTRAL, SOCIEDAD COOPERATIVA DE CREDIT",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.5,
+    "apertura": 0.5,
+    "tae": 5.68
+   },
+   "variable": {
+    "diferencial": 2.1,
+    "apertura": 0.23,
+    "tae": 4.43
+   }
+  },
+  {
+   "codigo": "3007",
+   "nombre": "CAJA R. DE GIJON, S.C. ASTURIANA DE CREDITO",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.7,
+    "apertura": 0.2,
+    "tae": 3.95
+   },
+   "variable": {
+    "diferencial": 2.3,
+    "apertura": 0.33,
+    "tae": 5.13
+   }
+  },
+  {
+   "codigo": "3008",
+   "nombre": "CAJA R. DE NAVARRA, S.C.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.15,
+    "apertura": 0,
+    "tae": 4.11
+   },
+   "variable": {
+    "diferencial": 1.15,
+    "apertura": 0,
+    "tae": 3.81
+   }
+  },
+  {
+   "codigo": "3009",
+   "nombre": "CAJA R. DE EXTREMADURA, S.C.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 1.75,
+    "apertura": 0,
+    "tae": 3.51
+   },
+   "variable": {
+    "diferencial": 1.39,
+    "apertura": 0,
+    "tae": 4.32
+   }
+  },
+  {
+   "codigo": "3016",
+   "nombre": "CAJA RURAL DE SALAMANCA, SOCIEDAD COOPERATIVA DE C",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.8,
+    "apertura": 0,
+    "tae": 0
+   },
+   "variable": {
+    "diferencial": 1.35,
+    "apertura": 0,
+    "tae": 3.83
+   }
+  },
+  {
+   "codigo": "3017",
+   "nombre": "CAJA R. DE SORIA, S.C.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.75,
+    "apertura": 0,
+    "tae": 3.75
+   },
+   "variable": {
+    "diferencial": 1.5,
+    "apertura": 0,
+    "tae": 3.99
+   }
+  },
+  {
+   "codigo": "3018",
+   "nombre": "CAJA R.R.S.AGUSTIN DE FUENTE ALAMO M., S.C.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.25,
+    "apertura": 0,
+    "tae": 3.22
+   },
+   "variable": {
+    "diferencial": 1.4,
+    "apertura": 0,
+    "tae": 3.04
+   }
+  },
+  {
+   "codigo": "3020",
+   "nombre": "CAJA RURAL DE UTRERA, SOCIEDAD COOPERATIVA ANDALUZ",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.5,
+    "apertura": 0,
+    "tae": 3.39
+   },
+   "variable": {
+    "diferencial": 2,
+    "apertura": 0.6,
+    "tae": 4.52
+   }
+  },
+  {
+   "codigo": "3023",
+   "nombre": "CAJA RURAL DE GRANADA, SOCIEDAD COOPERATIVA DE CRE",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.95,
+    "apertura": 0,
+    "tae": 4.16
+   },
+   "variable": {
+    "diferencial": 1.7,
+    "apertura": 0,
+    "tae": 4.27
+   }
+  },
+  {
+   "codigo": "3025",
+   "nombre": "CAIXA DE CREDIT DELS ENGINYERS- CAJA DE CREDITO DE",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.65,
+    "apertura": 0,
+    "tae": 2.68
+   },
+   "variable": {
+    "diferencial": 0.55,
+    "apertura": 0,
+    "tae": 2.27
+   }
+  },
+  {
+   "codigo": "3029",
+   "nombre": "CAJA DE CREDITO DE PETREL, CAJA RURAL, C.C.V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.8,
+    "apertura": 0,
+    "tae": 2.84
+   },
+   "variable": null
+  },
+  {
+   "codigo": "3035",
+   "nombre": "CAJA LABORAL POPULAR COOP. DE CREDITO",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.81,
+    "apertura": 0.56,
+    "tae": 3.93
+   },
+   "variable": {
+    "diferencial": 0.81,
+    "apertura": 0,
+    "tae": 3.21
+   }
+  },
+  {
+   "codigo": "3058",
+   "nombre": "CAJAMAR CAJA RURAL, S.C.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.8,
+    "apertura": 0,
+    "tae": 2.84
+   },
+   "variable": {
+    "diferencial": 0.6,
+    "apertura": 0,
+    "tae": 3.03
+   }
+  },
+  {
+   "codigo": "3059",
+   "nombre": "CAJA R. DE ASTURIAS, S.C.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.75,
+    "apertura": 0,
+    "tae": 2.79
+   },
+   "variable": {
+    "diferencial": 1.7,
+    "apertura": 0,
+    "tae": 4.82
+   }
+  },
+  {
+   "codigo": "3060",
+   "nombre": "CAJA RURAL DE BURGOS, FUENTEPELAYO, SEGOVIA Y CAST",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2,
+    "apertura": 0,
+    "tae": 3.01
+   },
+   "variable": {
+    "diferencial": 1.8,
+    "apertura": 0,
+    "tae": 4.88
+   }
+  },
+  {
+   "codigo": "3067",
+   "nombre": "CAJA R. DE JAEN, BARCELONA Y MADRID, S.C.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.85,
+    "apertura": 0.5,
+    "tae": 4.65
+   },
+   "variable": {
+    "diferencial": 2,
+    "apertura": 0.5,
+    "tae": 5
+   }
+  },
+  {
+   "codigo": "3070",
+   "nombre": "CAIXA R. GALEGA, S.C.C.L.G.",
+   "clase": "cooperativa",
+   "fija": null,
+   "variable": {
+    "diferencial": 1.55,
+    "apertura": 1,
+    "tae": 3.79
+   }
+  },
+  {
+   "codigo": "3076",
+   "nombre": "CAJASIETE, CAJA RURAL, S.C.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.7,
+    "apertura": 0,
+    "tae": 3.68
+   },
+   "variable": {
+    "diferencial": 1.75,
+    "apertura": 0,
+    "tae": 4.1
+   }
+  },
+  {
+   "codigo": "3080",
+   "nombre": "CAJA RURAL DE TERUEL, SOCIEDAD COOPERATIVA DE CRED",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.2,
+    "apertura": 0.5,
+    "tae": 4.99
+   },
+   "variable": {
+    "diferencial": 2.1,
+    "apertura": 0.5,
+    "tae": 4.64
+   }
+  },
+  {
+   "codigo": "3081",
+   "nombre": "EUROCAJA RURAL, S.C.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 4.25,
+    "apertura": 0.5,
+    "tae": 4.61
+   },
+   "variable": {
+    "diferencial": 1.5,
+    "apertura": 0.5,
+    "tae": 4.63
+   }
+  },
+  {
+   "codigo": "3085",
+   "nombre": "CAJA R. DE ZAMORA, C.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.5,
+    "apertura": 0,
+    "tae": 3.94
+   },
+   "variable": {
+    "diferencial": 2.5,
+    "apertura": 0,
+    "tae": 5.22
+   }
+  },
+  {
+   "codigo": "3089",
+   "nombre": "CAJA R. BAENA NTRA. SRA. DE GUADALUPE S.C.C.A.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 4.2,
+    "apertura": 0.66,
+    "tae": 4.42
+   },
+   "variable": {
+    "diferencial": 1.5,
+    "apertura": 0.83,
+    "tae": 4.47
+   }
+  },
+  {
+   "codigo": "3095",
+   "nombre": "CAJA R. S. ROQUE DE ALMENARA S.C.C.V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.5,
+    "apertura": 0,
+    "tae": 3.56
+   },
+   "variable": null
+  },
+  {
+   "codigo": "3096",
+   "nombre": "CAIXA RURAL DE L'ALCUDIA, SOCIEDAD COOPERATIVA VAL",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3,
+    "apertura": 0.25,
+    "tae": 3.08
+   },
+   "variable": {
+    "diferencial": 0.9,
+    "apertura": 0.5,
+    "tae": 3.86
+   }
+  },
+  {
+   "codigo": "3098",
+   "nombre": "CAJA RURAL DE NUEVA CARTEYA, S.C.A.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.5,
+    "apertura": 0,
+    "tae": 4.33
+   },
+   "variable": {
+    "diferencial": 1.5,
+    "apertura": 0,
+    "tae": 3.93
+   }
+  },
+  {
+   "codigo": "3102",
+   "nombre": "CAIXA R. S. VICENT FERRER DE LA VALL D'UIXO,C.C.V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.75,
+    "apertura": 0,
+    "tae": 2.79
+   },
+   "variable": null
+  },
+  {
+   "codigo": "3104",
+   "nombre": "CAJA RURAL DE CAÑETE DE LAS TORRES NTRA. SRA.DEL C",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.5,
+    "apertura": 0,
+    "tae": 4.5
+   },
+   "variable": {
+    "diferencial": 1.8,
+    "apertura": 0,
+    "tae": 3.92
+   }
+  },
+  {
+   "codigo": "3105",
+   "nombre": "CAIXA R. DE CALLOSA D'EN SARRIA, C.C.V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.1,
+    "apertura": 0,
+    "tae": 3.14
+   },
+   "variable": null
+  },
+  {
+   "codigo": "3111",
+   "nombre": "CAIXA R. LA VALL 'S. ISIDRO', S.C.C.V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.25,
+    "apertura": 0.5,
+    "tae": 3.34
+   },
+   "variable": {
+    "diferencial": 0.75,
+    "apertura": 0.5,
+    "tae": 3.52
+   }
+  },
+  {
+   "codigo": "3112",
+   "nombre": "CAJA R. S. JOSE DE BURRIANA, S.C.C.V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.4,
+    "apertura": 0,
+    "tae": 3.45
+   },
+   "variable": null
+  },
+  {
+   "codigo": "3113",
+   "nombre": "CAJA R. S. JOSE DE ALCORA S.C.C.V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.8,
+    "apertura": 1,
+    "tae": 3.57
+   },
+   "variable": null
+  },
+  {
+   "codigo": "3117",
+   "nombre": "CAIXA R. D'ALGEMESI, S.C.V.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.45,
+    "apertura": 1,
+    "tae": 3.6
+   },
+   "variable": {
+    "diferencial": 0.95,
+    "apertura": 1,
+    "tae": 1.05
+   }
+  },
+  {
+   "codigo": "3118",
+   "nombre": "CAIXA RURAL TORRENT C.C.V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.8,
+    "apertura": 0,
+    "tae": 2.84
+   },
+   "variable": null
+  },
+  {
+   "codigo": "3121",
+   "nombre": "CAJA R. DE CHESTE, S.C.C.V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.5,
+    "apertura": 0,
+    "tae": 3.56
+   },
+   "variable": null
+  },
+  {
+   "codigo": "3123",
+   "nombre": "CAIXA R. DE TURIS, C.C.V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.95,
+    "apertura": 0,
+    "tae": 2.99
+   },
+   "variable": null
+  },
+  {
+   "codigo": "3127",
+   "nombre": "CAJA R. DE CASAS IBAÑEZ, S.C.C.CASTILLA-LA MANCHA",
+   "clase": "cooperativa",
+   "fija": null,
+   "variable": {
+    "diferencial": 1,
+    "apertura": 0.25,
+    "tae": 3.63
+   }
+  },
+  {
+   "codigo": "3134",
+   "nombre": "CAJA R. NTRA. SRA. LA ESPERANZA DE ONDA, S.C.C.V.",
+   "clase": "cooperativa",
+   "fija": null,
+   "variable": {
+    "diferencial": 1,
+    "apertura": 0,
+    "tae": 3.91
+   }
+  },
+  {
+   "codigo": "3138",
+   "nombre": "RURALNOSTRA, SOCIEDAD COOPERATIVA DE CREDITO VALEN",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.25,
+    "apertura": 1,
+    "tae": 4.42
+   },
+   "variable": {
+    "diferencial": 1.85,
+    "apertura": 1,
+    "tae": 4.61
+   }
+  },
+  {
+   "codigo": "3140",
+   "nombre": "CAJA R. DE GUISSONA, S.C.C.",
+   "clase": "cooperativa",
+   "fija": null,
+   "variable": {
+    "diferencial": 0.7,
+    "apertura": 0,
+    "tae": 3.75
+   }
+  },
+  {
+   "codigo": "3144",
+   "nombre": "CAJA R. DE VILLAMALEA, S.C.C.A. CASTILLA-LA MANCHA",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.75,
+    "apertura": 0.25,
+    "tae": 3.82
+   },
+   "variable": {
+    "diferencial": 1.35,
+    "apertura": 0.25,
+    "tae": 3.82
+   }
+  },
+  {
+   "codigo": "3150",
+   "nombre": "CAJA RURAL DE ALBAL COOP. DE CREDITO V.",
+   "clase": "cooperativa",
+   "fija": null,
+   "variable": {
+    "diferencial": 1.85,
+    "apertura": 0,
+    "tae": 4.2
+   }
+  },
+  {
+   "codigo": "3152",
+   "nombre": "CAJA R. DE VILLAR C.C.V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.7,
+    "apertura": 0,
+    "tae": 2.73
+   },
+   "variable": {
+    "diferencial": 0.8,
+    "apertura": 0,
+    "tae": 3.23
+   }
+  },
+  {
+   "codigo": "3159",
+   "nombre": "CAIXA POPULAR-CAIXA RURAL, S.C.C.V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.5,
+    "apertura": 1,
+    "tae": 4.71
+   },
+   "variable": null
+  },
+  {
+   "codigo": "3162",
+   "nombre": "CAIXA RURAL BENICARLO, S. COOP. DE  CREDIT V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.4,
+    "apertura": 0,
+    "tae": 3.57
+   },
+   "variable": {
+    "diferencial": 1.7,
+    "apertura": 0,
+    "tae": 4.23
+   }
+  },
+  {
+   "codigo": "3174",
+   "nombre": "CAIXA R. VINAROS, S.C.C.V.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.25,
+    "apertura": 1.5,
+    "tae": 3.48
+   },
+   "variable": null
+  },
+  {
+   "codigo": "3183",
+   "nombre": "ARQUIA BANK, S.A.",
+   "clase": "banco",
+   "fija": null,
+   "variable": {
+    "diferencial": 1.69,
+    "apertura": 0,
+    "tae": 4.34
+   }
+  },
+  {
+   "codigo": "3187",
+   "nombre": "CAJA RURAL DEL SUR, S. COOP. DE CREDITO",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.5,
+    "apertura": 0,
+    "tae": 2.99
+   },
+   "variable": {
+    "diferencial": 1.4,
+    "apertura": 0,
+    "tae": 4.55
+   }
+  },
+  {
+   "codigo": "3190",
+   "nombre": "C.R. DE ALBACETE, CIUDAD REAL Y CUENCA, S.C.C.",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 3.19,
+    "apertura": 0,
+    "tae": 4.63
+   },
+   "variable": {
+    "diferencial": 1.79,
+    "apertura": 0,
+    "tae": 4.75
+   }
+  },
+  {
+   "codigo": "3191",
+   "nombre": "CAJA RURAL DE ARAGON, SOCIEDAD COOPERATIVA DE CRED",
+   "clase": "cooperativa",
+   "fija": {
+    "tipo": 2.19,
+    "apertura": 0,
+    "tae": 3.67
+   },
+   "variable": {
+    "diferencial": 1.59,
+    "apertura": 0,
+    "tae": 3.96
+   }
+  },
+  {
+   "codigo": "8512",
+   "nombre": "UNION DE CREDITOS INMOBILIARIOS, S.A., E.F.C.",
+   "clase": "financiera",
+   "fija": null,
+   "variable": {
+    "diferencial": 1.75,
+    "apertura": 1,
+    "tae": 4.81
+   }
+  }
+ ],
+ "actualizado": "2026-12-25"
+}

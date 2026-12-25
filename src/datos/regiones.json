@@ -1,0 +1,133 @@
+{
+ "nacional": {
+  "mes": "2026-10",
+  "tipoMedio": 3.03,
+  "tipoFijo": 3.07,
+  "tipoVariable": 2.96,
+  "porcentajeFijo": 64.2,
+  "plazoMedio": 25,
+  "hipotecas": 41626,
+  "importeMedio": 177093,
+  "variacionHipotecas": -19.6,
+  "variacionPrecio": 11.9
+ },
+ "mesHipotecas": "2026-10",
+ "trimestrePrecio": "2026T3",
+ "comunidades": {
+  "AN": {
+   "hipotecas": 8434,
+   "importeMedio": 160339,
+   "variacionHipotecas": -15.7,
+   "variacionPrecio": 12.5
+  },
+  "AR": {
+   "hipotecas": 895,
+   "importeMedio": 136067,
+   "variacionHipotecas": -28.6,
+   "variacionPrecio": 14.2
+  },
+  "AS": {
+   "hipotecas": 910,
+   "importeMedio": 132692,
+   "variacionHipotecas": -14.7,
+   "variacionPrecio": 15.8
+  },
+  "IB": {
+   "hipotecas": 753,
+   "importeMedio": 346293,
+   "variacionHipotecas": -27.9,
+   "variacionPrecio": 10.5
+  },
+  "CN": {
+   "hipotecas": 1446,
+   "importeMedio": 161077,
+   "variacionHipotecas": -13.3,
+   "variacionPrecio": 11.9
+  },
+  "CB": {
+   "hipotecas": 546,
+   "importeMedio": 159421,
+   "variacionHipotecas": -15.3,
+   "variacionPrecio": 11.1
+  },
+  "CM": {
+   "hipotecas": 2039,
+   "importeMedio": 120934,
+   "variacionHipotecas": -13.1,
+   "variacionPrecio": 11.5
+  },
+  "CL": {
+   "hipotecas": 1900,
+   "importeMedio": 128463,
+   "variacionHipotecas": -12.2,
+   "variacionPrecio": 14.9
+  },
+  "CT": {
+   "hipotecas": 7794,
+   "importeMedio": 191671,
+   "variacionHipotecas": -10.6,
+   "variacionPrecio": 10
+  },
+  "VC": {
+   "hipotecas": 4960,
+   "importeMedio": 148622,
+   "variacionHipotecas": -25.4,
+   "variacionPrecio": 12.8
+  },
+  "EX": {
+   "hipotecas": 692,
+   "importeMedio": 103974,
+   "variacionHipotecas": -28.2,
+   "variacionPrecio": 12.6
+  },
+  "GA": {
+   "hipotecas": 1343,
+   "importeMedio": 144380,
+   "variacionHipotecas": -30.4,
+   "variacionPrecio": 13.2
+  },
+  "MD": {
+   "hipotecas": 6089,
+   "importeMedio": 267224,
+   "variacionHipotecas": -27.7,
+   "variacionPrecio": 11.7
+  },
+  "MC": {
+   "hipotecas": 1252,
+   "importeMedio": 112893,
+   "variacionHipotecas": -23,
+   "variacionPrecio": 14.5
+  },
+  "NC": {
+   "hipotecas": 466,
+   "importeMedio": 157155,
+   "variacionHipotecas": -13.1,
+   "variacionPrecio": 9.5
+  },
+  "PV": {
+   "hipotecas": 1790,
+   "importeMedio": 181339,
+   "variacionHipotecas": -23.7,
+   "variacionPrecio": 9.2
+  },
+  "RI": {
+   "hipotecas": 236,
+   "importeMedio": 120504,
+   "variacionHipotecas": -26,
+   "variacionPrecio": 14.4
+  },
+  "CE": {
+   "hipotecas": 52,
+   "importeMedio": 173442,
+   "variacionHipotecas": 13,
+   "variacionPrecio": 16.7
+  },
+  "ML": {
+   "hipotecas": 29,
+   "importeMedio": 164966,
+   "variacionHipotecas": -46.3,
+   "variacionPrecio": 15.7
+  }
+ },
+ "actualizado": "2026-12-25"
+}

@@ -1,0 +1,185 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/public-sans';
+@import '@fontsource-variable/bricolage-grotesque';
+
+/* Los colores tienen significado en toda la web:
+   azul = capital que devuelves · naranja = intereses · turquesa = lo que amortizas o ahorras.
+   Violeta, ámbar y rosa distinguen hipotecas al compararlas. */
+:root {
+  color-scheme: light;
+  --fondo: #f2f6f4;
+  --papel: #ffffff;
+  --hundido: #e9efec;
+  --elegido: #ffffff;
+  --tinta: #13211c;
+  --tinta-2: #51605a;
+  --linea: #d8e1dd;
+  --linea-fuerte: #7d8f87;
+  --marca: #0b5d47;
+  --marca-tinta: #ffffff;
+  --marca-suave: #dfeee7;
+  --capital: #257de0;
+  --interes: #f47230;
+  --extra: #00b894;
+  --serie-1: #6a4ce2;
+  --serie-2: #d28e05;
+  --serie-3: #e24d8b;
+  --serie-4: #257de0;
+  --aviso-fondo: #fff3dc;
+  --aviso-linea: #e0a12b;
+  --mal: #b3282a;
+  --bien: #00694f;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    color-scheme: dark;
+    --fondo: #0f1614; --papel: #16201d; --hundido: #1d2925; --elegido: #3a5148; --tinta: #e9f1ed; --tinta-2: #a3b3ac;
+    --linea: #2a3833; --linea-fuerte: #6f827a; --marca: #63cda9; --marca-tinta: #08231a; --marca-suave: #1c352c;
+    --capital: #338ced; --interes: #e76624; --extra: #00a888;
+    --serie-1: #9887ef; --serie-2: #d28e05; --serie-3: #e24d8b; --serie-4: #338ced;
+    --aviso-fondo: #33290f; --aviso-linea: #b98419; --mal: #ff9b98; --bien: #63cda9;
+  }
+}
+@media screen {
+  :root[data-tema='oscuro'] {
+    color-scheme: dark;
+    --fondo: #0f1614; --papel: #16201d; --hundido: #1d2925; --elegido: #3a5148; --tinta: #e9f1ed; --tinta-2: #a3b3ac;
+    --linea: #2a3833; --linea-fuerte: #6f827a; --marca: #63cda9; --marca-tinta: #08231a; --marca-suave: #1c352c;
+    --capital: #338ced; --interes: #e76624; --extra: #00a888;
+    --serie-1: #9887ef; --serie-2: #d28e05; --serie-3: #e24d8b; --serie-4: #338ced;
+    --aviso-fondo: #33290f; --aviso-linea: #b98419; --mal: #ff9b98; --bien: #63cda9;
+  }
+}
+
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-papel: var(--papel);
+  --color-hundido: var(--hundido);
+  --color-elegido: var(--elegido);
+  --color-tinta: var(--tinta);
+  --color-tinta-2: var(--tinta-2);
+  --color-linea: var(--linea);
+  --color-linea-fuerte: var(--linea-fuerte);
+  --color-marca: var(--marca);
+  --color-marca-tinta: var(--marca-tinta);
+  --color-marca-suave: var(--marca-suave);
+  --color-capital: var(--capital);
+  --color-interes: var(--interes);
+  --color-extra: var(--extra);
+  --color-aviso: var(--aviso-fondo);
+  --color-aviso-linea: var(--aviso-linea);
+  --color-mal: var(--mal);
+  --color-bien: var(--bien);
+  --font-sans: 'Public Sans Variable', system-ui, sans-serif;
+  --font-titulo: 'Bricolage Grotesque Variable', 'Public Sans Variable', sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { background: var(--fondo); color: var(--tinta); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.55; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+  h1, h2, h3 { font-family: var(--font-titulo); font-weight: 680; line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
+  h1 { font-size: clamp(2rem, 1.35rem + 2.9vw, 3.25rem); }
+  h2 { font-size: clamp(1.45rem, 1.2rem + 1vw, 1.95rem); }
+  h3 { font-size: 1.2rem; letter-spacing: -0.005em; }
+  p { text-wrap: pretty; }
+  button, [role='button'], summary, select { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; border-radius: 4px; }
+  table { font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--marca-suave); }
+}
+
+@layer components {
+  .panel { background: var(--papel); border: 1px solid var(--linea); border-radius: 14px; }
+  .boton {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.5rem 1rem;
+    border-radius: 10px; border: 1px solid var(--linea-fuerte); background: var(--papel); font-weight: 600; line-height: 1.2; text-align: center;
+  }
+  .boton:hover { background: var(--hundido); }
+  .boton-marca { background: var(--marca); border-color: var(--marca); color: var(--marca-tinta); }
+  .boton-marca:hover { background: color-mix(in oklab, var(--marca) 88%, var(--tinta)); }
+  .boton-mini { min-height: 36px; padding: 0.25rem 0.75rem; font-size: 0.9375rem; }
+  .entrada {
+    width: 100%; min-height: 46px; border-radius: 10px; border: 1px solid var(--linea-fuerte); background: var(--papel); color: var(--tinta);
+    padding: 0.4rem 0.75rem; font-size: 1.0625rem;
+  }
+  .prosa p, .prosa ul, .prosa ol { margin-top: 0.85rem; max-width: 68ch; }
+  .prosa ul { list-style: disc; padding-left: 1.25rem; }
+  .prosa ol { list-style: decimal; padding-left: 1.4rem; }
+  .prosa li { margin-top: 0.35rem; }
+  .prosa h3 { margin-top: 1.6rem; }
+  .enlace { color: var(--marca); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+  .tabla { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.9688rem; }
+  .tabla th { text-align: right; font-weight: 600; color: var(--tinta-2); padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--linea-fuerte); vertical-align: bottom; line-height: 1.25; }
+  .tabla td { text-align: right; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--linea); }
+  .tabla th:first-child, .tabla td:first-child { text-align: left; }
+  /* En columnas estrechas: solo el hueco que separa las cifras */
+  .tabla-justa :is(th, td) { padding-inline: 0.55rem 0; }
+  .tabla-justa :is(th, td):first-child { padding-left: 0; }
+  @media (max-width: 24rem) { .tabla { font-size: 0.88rem; } }
+  @media (max-width: 30rem) {
+    .tabla :is(th, td) { padding-inline: 0.55rem 0; }
+    .tabla :is(th, td):first-child { padding-left: 0; }
+  }
+}
+
+input[type='range'] { appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; }
+input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--marca) var(--lleno, 0%), var(--linea) var(--lleno, 0%)); }
+input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: var(--linea); }
+input[type='range']::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--marca); }
+input[type='range']::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: var(--marca); border: 3px solid var(--papel); box-shadow: 0 0 0 1px var(--marca); }
+input[type='range']::-moz-range-thumb { width: 19px; height: 19px; border-radius: 50%; background: var(--marca); border: 3px solid var(--papel); box-shadow: 0 0 0 1px var(--marca); }
+
+dialog::backdrop { background: rgb(8 20 16 / 0.5); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+/* En el papel sobran los botones y hacen falta los colores: distinguen las líneas de cada gráfica */
+@media print {
+  :root { --fondo: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-imprimir, .boton, input[type='range'], .leaflet-control-zoom { display: none !important; }
+  body { font-size: 0.95rem; }
+  h1 { font-size: 2rem; }
+  h2, h3 { break-after: avoid; }
+  tr, section:has(.grafico) { break-inside: avoid; }
+  /* Las gráficas se dibujan al ancho de la pantalla: aquí se ajustan al del papel */
+  .caja-grafico { height: auto !important; }
+  .grafico { width: 100%; max-width: calc(var(--ancho) * 1.4); height: auto; }
+  .caja-mapa { width: var(--ancho); max-width: 100%; }
+}
+
+/* ── Mapa de «Mercado» ─────────────────────────────────────────────────────── */
+:root {
+  --mapa-1: #bce2d1; --mapa-2: #92ccb3; --mapa-3: #63b293; --mapa-4: #349273; --mapa-5: #126e53; --mapa-6: #053c2e;
+  --mapa-nada: #e8ebea;
+}
+@media screen {
+  :root[data-tema='oscuro'] {
+    --mapa-1: #1c5244; --mapa-2: #246c59; --mapa-3: #328872; --mapa-4: #50a98f; --mapa-5: #82cbb3; --mapa-6: #c4eede;
+    --mapa-nada: #2a322f;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    --mapa-1: #1c5244; --mapa-2: #246c59; --mapa-3: #328872; --mapa-4: #50a98f; --mapa-5: #82cbb3; --mapa-6: #c4eede;
+    --mapa-nada: #2a322f;
+  }
+}
+/* Leaflet usa índices de hasta 1000: aislado, no tapa los menús ni las ventanas de la web */
+.mapa.leaflet-container { isolation: isolate; background: var(--hundido); font-family: var(--font-sans); }
+.mapa[data-raton]:focus-visible { outline: none; }
+.mapa.leaflet-container a { color: var(--marca); }
+.mapa.leaflet-container .leaflet-bar { border: 1px solid var(--linea-fuerte); border-radius: 10px; overflow: hidden; box-shadow: none; }
+/* Los estilos de Leaflet llegan después que estos: hace falta más peso para que no los pisen */
+.mapa.leaflet-container .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; font-size: 1.35rem; background: var(--papel); color: var(--tinta); border-color: var(--linea); }
+.mapa.leaflet-container .leaflet-bar a:hover { background: var(--hundido); }
+.mapa.leaflet-container .leaflet-bar a.leaflet-disabled { color: var(--linea-fuerte); }
+.mapa.leaflet-container .leaflet-control-attribution { background: color-mix(in srgb, var(--papel) 88%, transparent); color: var(--tinta-2); font-size: 0.72rem; padding: 1px 6px; border-top-left-radius: 6px; }
+.mapa .mapa-rotulo { background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); border-radius: 10px; padding: 0.4rem 0.65rem; font-size: 0.92rem; line-height: 1.3; box-shadow: 0 4px 14px rgb(8 20 16 / 0.18); }
+.mapa .mapa-rotulo::before { border-top-color: var(--papel); }
+@media screen {
+  :root[data-tema='oscuro'] .mapa-calles { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9); }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) .mapa-calles { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9); }
+}
