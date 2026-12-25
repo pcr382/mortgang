@@ -1,8 +1,8 @@
 import { Check, Copy, Download, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { ElegirTema } from '../components/Menu.tsx';
-import { Cabecera, Desplegable, EnlaceExterno, Opciones } from '../components/ui.tsx';
-import { AUTOR, CORREO, GITHUB, NOMBRE, PROFESION } from '../config.ts';
+import { Cabecera, Desplegable, Opciones } from '../components/ui.tsx';
+import { AUTOR, CORREO, NOMBRE, PROFESION } from '../config.ts';
 import { mercado } from '../datos/index.ts';
 import { copiar, esApple, instalada } from '../descargar.ts';
 import { instalar, useInstalable } from '../instalar.ts';
@@ -53,7 +53,6 @@ export function Soporte() {
           <h2>{AUTOR}</h2>
           <p className="mt-1 text-tinta-2">{PROFESION}</p>
           <p className="mt-4 max-w-[48ch]">{NOMBRE} es un proyecto personal: gratis, sin publicidad y sin relación con ningún banco.</p>
-          <p className="mt-4"><EnlaceExterno href={GITHUB}>Otros proyectos en GitHub</EnlaceExterno></p>
         </div>
         <div>
           <h3>Escríbeme</h3>

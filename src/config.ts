@@ -5,6 +5,5 @@ export const REVISION_LEGAL = '2026-12-25';
 
 /** Quién la hace y cómo contactar (página «Soporte»). */
 export const AUTOR = 'Francisco Carreño Rodríguez';
-export const PROFESION = 'Ingeniero electrónico y automático';
+export const PROFESION = 'Ingeniero Electrónico Industrial y Automático';
 export const CORREO = 'pcr382.apps@gmail.com';
-export const GITHUB = 'https://github.com/pcr382';
