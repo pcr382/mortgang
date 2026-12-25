@@ -2,6 +2,8 @@
 
 Web educativa para aprender, simular y comparar hipotecas en España, y para ver cuánto cuesta comprar o alquilar en cada sitio. Sin registro, sin cookies, sin publicidad y sin servidor: todo se calcula en el navegador.
 
+**Web: [mortgang.pages.dev](https://mortgang.pages.dev)**
+
 ## Qué hace
 
 - **Aprender:** guía desde cero, con diagramas, ejemplos que se tocan y un glosario.
@@ -62,23 +64,28 @@ Ni el Banco de España ni el Ministerio ofrecen una API para estos datos: el pro
 
 Al revisar las ofertas, cambia también `revisado` y las fechas de `fuentes` en `ofertas.json`. Al revisar los impuestos, cambia `REVISION_LEGAL` en `src/config.ts`.
 
-## Publicarla
+## Publicación
+
+La web está en Cloudflare Pages, conectada a este repositorio: cada cambio en `main`, incluidos los datos nuevos, se publica solo en un par de minutos. Si una versión no compila, sigue en línea la anterior.
+
+GitHub pausa las tareas programadas si el repositorio pasa 60 días sin cambios; se reactivan desde **Actions**.
+
+### Montarla desde cero
 
 1. **GitHub:** crea un repositorio vacío y sube esta carpeta a la rama `main`.
 2. **GitHub → Actions → Actualizar datos → Run workflow:** comprueba que las fuentes responden también desde los servidores de GitHub. El permiso para guardar los datos va en el propio fichero; si aun así falla el último paso, marca **Read and write permissions** en Settings → Actions → General → Workflow permissions.
-3. **Cloudflare → Workers & Pages → Create application.** Abajo, junto a Pages, pulsa **Get started** y luego **Import an existing Git repository**. Elige el repositorio (si no sale, dale acceso en GitHub → Settings → Applications → Cloudflare Workers and Pages → Configure) y rellena:
+3. **GitHub → tu perfil → Settings → Applications → Cloudflare Workers and Pages → Configure:** añade el repositorio en **Only select repositories** y guarda.
+4. **Cloudflare:** abre [la página para crear una aplicación](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create), pulsa **Continue to Pages** y luego **Import an existing Git repository → Get started**. Elige el repositorio y rellena:
 
    | Campo | Valor |
    |---|---|
-   | Project name | `mortgang` (será la dirección: `mortgang.pages.dev`) |
+   | Project name | `mortgang` (la dirección será `mortgang.pages.dev`) |
    | Production branch | `main` |
    | Framework preset | None |
    | Build command | `npm run build` |
    | Build output directory | `dist` |
 
    Pulsa **Save and Deploy**.
-
-Cada cambio en `main`, incluidos los datos nuevos, se publica solo. GitHub pausa las tareas programadas si el repositorio pasa 60 días sin cambios; se reactivan desde **Actions**.
 
 ## Cómo está hecha
 
