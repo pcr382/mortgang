@@ -1,5 +1,6 @@
 import { ArrowDown, ChevronRight, Maximize2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { EtiquetasEscala } from '../components/graficos.tsx';
 import { Mapa, type Pieza } from '../components/Mapa.tsx';
 import { Buscador } from '../components/mercado/Buscador.tsx';
 import { conUnidad, cuantos, importe, unidad, useCarga, type Calle, type Sitio } from '../components/mercado/comun.ts';
@@ -332,7 +333,7 @@ function Leyenda({ limites, hay, faltan, v }: { limites: number[]; hay: boolean;
         <div className="min-w-0 flex-1 basis-72" role="img" aria-label={`Colores del mapa, de más barato a más caro. Límites: ${limites.map((l) => importe(l, v)).join(', ')} ${unidad(v)}.`}>
           <p className="mb-1.5 leading-none">Euros {unidad(v)}</p>
           <div className="flex gap-0.5">{Array.from({ length: n }, (_, i) => <span key={i} className="h-3 flex-1 first:rounded-l-full last:rounded-r-full" style={{ background: `var(--mapa-${Math.round((i * 5) / limites.length) + 1})` }} />)}</div>
-          <div className="relative mt-1 h-5">{limites.map((l, i) => <span key={l} className="absolute -translate-x-1/2 whitespace-nowrap tabular-nums" style={{ left: `${((i + 1) / n) * 100}%` }}>{importe(l, v).replace(/\s€$/, '')}</span>)}</div>
+          <EtiquetasEscala etiquetas={limites.map((l, i) => ({ en: ((i + 1) / n) * 100, texto: importe(l, v).replace(/\s€$/, '') }))} />
         </div>
       )}
       {faltan && <span className="flex items-center gap-2 pb-1 leading-3"><span aria-hidden className="size-3 rounded-[3px] border border-linea-fuerte bg-(--mapa-nada)" />Sin precio oficial</span>}

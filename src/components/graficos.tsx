@@ -1,6 +1,6 @@
 // Gráficos propios en SVG: columnas apiladas y líneas. Todos tienen lectura al pasar el
 // ratón, con el dedo y con el teclado, leyenda y tabla con los mismos datos.
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 
 function useAncho() {
   const ref = useRef<HTMLDivElement>(null);
@@ -26,6 +26,29 @@ export function marcas(min: number, max: number, cuantas = 4): number[] {
     res.push(Math.round(v * 1e6) / 1e6);
     if (v >= max - 1e-9) return res;
   }
+}
+
+/** Números bajo una escala. Si en horizontal se pisan, se inclinan todos a la vez. */
+export function EtiquetasEscala({ etiquetas }: { etiquetas: { en: number; texto: string }[] }) {
+  const { ref, ancho } = useAncho();
+  const [alto, setAlto] = useState(0);
+  const clave = etiquetas.map((e) => `${e.en}:${e.texto}`).join('|');
+  useLayoutEffect(() => {
+    const caja = ref.current;
+    if (!caja) return;
+    // offsetWidth no cambia al girar: siempre es el ancho del número en horizontal
+    const cajas = ([...caja.children] as HTMLElement[]).map((el, i) => ({ centro: (etiquetas[i].en / 100) * caja.clientWidth, ancho: el.offsetWidth, alto: el.offsetHeight }));
+    const caben = cajas.every((c, i) => i === 0 || c.centro - c.ancho / 2 - (cajas[i - 1].centro + cajas[i - 1].ancho / 2) >= 8);
+    setAlto(caben ? 0 : Math.ceil(Math.max(...cajas.map((c) => (c.ancho + c.alto) * Math.SQRT1_2))));
+  }, [ancho, clave]);
+  return (
+    <div ref={ref} className="relative mt-1 h-5" style={alto ? { height: alto } : undefined}>
+      {etiquetas.map((e) => (
+        <span key={e.en} className={`absolute top-0 whitespace-nowrap tabular-nums ${alto ? 'origin-top-right -rotate-45' : '-translate-x-1/2'}`}
+          style={alto ? { right: `${100 - e.en}%` } : { left: `${e.en}%` }}>{e.texto}</span>
+      ))}
+    </div>
+  );
 }
 
 export interface Serie { nombre: string; color: string }
@@ -197,6 +220,19 @@ export function Lineas({ xs, series, titulo, etiquetaX, formato, formatoEje, des
   };
   const finales = series.map((s) => s.valores.findLastIndex((v) => v !== undefined));
   const refX = referencia && px(referencia.x);
+  // El rótulo de la línea vertical va hacia el lado con más sitio y, si no cabe entero, en dos líneas
+  const rotulo = (() => {
+    if (!referencia || refX === undefined) return undefined;
+    const largo = (t: string) => t.length * 7.1;
+    const sitio = { fin: refX - 7 - MARGEN.izquierda, inicio: ancho - refX - 7 };
+    const lado = refX > ancho / 2 ? 'fin' : 'inicio';
+    const otro = lado === 'fin' ? 'inicio' : 'fin';
+    if (largo(referencia.texto) <= sitio[lado]) return { lado, lineas: [referencia.texto] };
+    if (largo(referencia.texto) <= sitio[otro]) return { lado: otro, lineas: [referencia.texto] };
+    const mitad = referencia.texto.length / 2;
+    const corte = [...referencia.texto.matchAll(/ /g)].map((m) => m.index).sort((a, b) => Math.abs(a - mitad) - Math.abs(b - mitad))[0] ?? referencia.texto.length;
+    return { lado: sitio.fin > sitio.inicio ? 'fin' : 'inicio', lineas: [referencia.texto.slice(0, corte), referencia.texto.slice(corte + 1)] };
+  })();
   // En pantallas estrechas no caben todas las etiquetas: sale una de cada dos, de cada tres… contando desde la última
   const enEje = marcasX.filter((v) => v >= x0 && v <= x1);
   const letra = Math.max(0, ...enEje.map((v) => etiquetaX(v).length)) * 7.6;
@@ -219,7 +255,7 @@ export function Lineas({ xs, series, titulo, etiquetaX, formato, formatoEje, des
             {refX !== undefined && (
               <g>
                 <line x1={refX} x2={refX} y1={MARGEN.arriba} y2={MARGEN.arriba + h} stroke="var(--tinta-2)" strokeWidth="1.5" strokeDasharray="6 4" />
-                <text x={refX + (refX > ancho / 2 ? -7 : 7)} y={MARGEN.arriba + 13} textAnchor={refX > ancho / 2 ? 'end' : 'start'} fontSize="13" fill="var(--tinta)">{referencia!.texto}</text>
+                {rotulo!.lineas.map((t, k) => <text key={k} x={refX + (rotulo!.lado === 'fin' ? -7 : 7)} y={MARGEN.arriba + 13 + k * 16} textAnchor={rotulo!.lado === 'fin' ? 'end' : 'start'} fontSize="13" fill="var(--tinta)">{t}</text>)}
               </g>
             )}
             {area && series.length === 1 && (

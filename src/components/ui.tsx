@@ -177,7 +177,7 @@ export function Cifra({ etiqueta, valor, nota, grande, color }: { etiqueta: Reac
 export function Nota({ tipo = 'info', children }: { tipo?: 'info' | 'aviso'; children: ReactNode }) {
   const Icono = tipo === 'aviso' ? TriangleAlert : Info;
   return (
-    <div className={unir('flex gap-3 rounded-xl px-4 py-3 text-[0.98rem] leading-snug', tipo === 'aviso' ? 'border border-aviso-linea bg-aviso' : 'bg-marca-suave')}>
+    <div className={unir('nota flex gap-3 rounded-xl px-4 py-3 text-[0.98rem] leading-snug', tipo === 'aviso' ? 'border border-aviso-linea bg-aviso' : 'bg-marca-suave')}>
       <Icono aria-hidden className="mt-0.5 size-5 shrink-0" />
       <div className="min-w-0">{children}</div>
     </div>

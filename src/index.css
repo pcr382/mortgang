@@ -82,6 +82,10 @@
   h2 { font-size: clamp(1.45rem, 1.2rem + 1vw, 1.95rem); }
   h3 { font-size: 1.2rem; letter-spacing: -0.005em; }
   p { text-wrap: pretty; }
+  /* Textos de lectura justificados. En el móvil y en tarjetas estrechas (leading-snug) no: con líneas tan cortas quedan huecos enormes entre palabras */
+  @media (min-width: 40rem) {
+    main :is(p:not([class*='leading-snug'], [class*='leading-none'], [class*='font-semibold'], [class*='flex']), .prosa li, .nota li) { text-align: justify; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; }
+  }
   button, [role='button'], summary, select { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; border-radius: 4px; }
   table { font-variant-numeric: tabular-nums; }
