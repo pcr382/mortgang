@@ -7,7 +7,7 @@ import type { Fuente, TipoCompra, Vista } from '../../lib/vivienda.ts';
 
 export interface Calle { lugar: Lugar; lineas: Punto[][]; tramos: { id: string; metros: number }[] }
 /** Un punto concreto del mapa: el portal que se ha buscado o el más cercano a la zona elegida */
-export interface Sitio { zona: string; nombre: string; punto?: Punto; refCatastral?: string }
+export interface Sitio { zona: string; nombre: string; punto?: Punto; refCatastral?: string; /** Solo si se ha buscado ese portal */ lugar?: Lugar }
 
 const f0 = crearFormato({ maximumFractionDigits: 0 });
 const f1 = crearFormato({ maximumFractionDigits: 1, minimumFractionDigits: 1 });

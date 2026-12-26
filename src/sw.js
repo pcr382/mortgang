@@ -3,8 +3,8 @@
 /* global VERSION, FICHEROS */
 const PROGRAMA = `mortgang-${VERSION}`;
 const DATOS = 'mortgang-datos';
-/** Lo justo para que «Mercado» se abra por toda España; cada provincia se guarda al mirarla. */
-const PRIMEROS = ['resumen', 'buscador', 'compra/ES', 'alquiler/resumen', 'mapa/espana'].map((f) => `/vivienda/${f}.json`);
+/** Lo justo para que «Mercado» y «Este piso» se abran por toda España; cada provincia se guarda al mirarla. */
+const PRIMEROS = ['resumen', 'buscador', 'ciudades', 'gastos', 'compra/ES', 'alquiler/resumen', 'mapa/espana'].map((f) => `/vivienda/${f}.json`);
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {

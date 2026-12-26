@@ -8,10 +8,14 @@ import type { Buscador as Nombres } from '../../lib/vivienda.ts';
 
 interface Opcion { id: string; nombre: string; detalle: string; lugar?: Lugar }
 
-export function Buscador({ nombres, municipio, alElegirZona, alElegirCalle, alUbicar }: {
+export function Buscador({ nombres, municipio: mirado, etiqueta = '¿Dónde?', ejemplo = 'Municipio, barrio o calle', conPortal, alElegirZona, alElegirCalle, alUbicar }: {
   nombres: Nombres;
   /** Municipio que se está mirando: sus calles salen primero */
   municipio?: Municipio;
+  etiqueta?: string;
+  ejemplo?: string;
+  /** Hace falta el número: al elegir una calle, lo pide. Tampoco salen provincias ni comunidades. */
+  conPortal?: boolean;
   alElegirZona: (id: string) => void;
   alElegirCalle: (l: Lugar) => void;
   alUbicar: () => void;
@@ -22,7 +26,10 @@ export function Buscador({ nombres, municipio, alElegirZona, alElegirCalle, alUb
   const [calles, setCalles] = useState<{ de: string; lista: Lugar[]; error?: boolean }>();
   const id = useId();
   const caja = useRef<HTMLInputElement>(null);
-  const zonas = useMemo(() => prepararZonas(nombres), [nombres]);
+  // Calle elegida a la que le falta el número: sus portales van delante
+  const [sinNumero, setSinNumero] = useState<Lugar>();
+  const municipio = sinNumero ? { codigo: sinNumero.municipio, nombre: sinNumero.nombreMunicipio } : mirado;
+  const zonas = useMemo(() => prepararZonas(nombres).filter((z) => !conPortal || !/^(ES$|[CP]\d\d$)/.test(z.id)), [nombres, conPortal]);
   const municipios = useMemo(() => prepararMunicipios(nombres), [nombres]);
   const q = llano(texto);
 
@@ -45,6 +52,14 @@ export function Buscador({ nombres, municipio, alElegirZona, alElegirCalle, alUb
   const elegida = Math.min(activa, opciones.length - 1);
   const elegir = (o: Opcion | undefined) => {
     if (!o) return;
+    if (conPortal && o.lugar?.tipo === 'calle') {
+      setSinNumero(o.lugar);
+      setTexto(`${o.nombre} `);
+      setActiva(0);
+      caja.current?.focus();
+      return;
+    }
+    setSinNumero(undefined);
     setAbierto(false);
     setTexto('');
     caja.current?.blur();
@@ -55,10 +70,10 @@ export function Buscador({ nombres, municipio, alElegirZona, alElegirCalle, alUb
   return (
     <div className="relative flex items-end gap-2">
       <div className="min-w-0 flex-1" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setAbierto(false); }}>
-        <label htmlFor={id} className="mb-1.5 block font-semibold leading-tight">¿Dónde?</label>
+        <label htmlFor={id} className="mb-1.5 block font-semibold leading-tight">{etiqueta}</label>
         <div className="relative">
           <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-tinta-2" />
-          <input ref={caja} id={id} className={`entrada text-ellipsis !pl-10 ${texto ? '!pr-11' : ''}`} type="text" inputMode="search" enterKeyHint="search" autoComplete="off" spellCheck={false} placeholder="Municipio, barrio o calle"
+          <input ref={caja} id={id} className={`entrada text-ellipsis !pl-10 ${texto ? '!pr-11' : ''}`} type="text" inputMode="search" enterKeyHint="search" autoComplete="off" spellCheck={false} placeholder={ejemplo}
             role="combobox" aria-expanded={visible} aria-controls={`${id}-lista`} aria-autocomplete="list" aria-activedescendant={visible && opciones.length ? `${id}-${elegida}` : undefined}
             value={texto} onFocus={() => setAbierto(true)} onChange={(e) => { setTexto(e.target.value); setAbierto(true); setActiva(0); }}
             onKeyDown={(e) => {
@@ -66,7 +81,7 @@ export function Buscador({ nombres, municipio, alElegirZona, alElegirCalle, alUb
               else if (e.key === 'Enter') { e.preventDefault(); elegir(opciones[elegida]); }
               else if (e.key === 'Escape') { setAbierto(false); }
             }} />
-          {texto && <button type="button" aria-label="Borrar lo escrito" className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-tinta-2 hover:bg-hundido" onClick={() => { setTexto(''); caja.current?.focus(); }}><X aria-hidden className="size-4" /></button>}
+          {texto && <button type="button" aria-label="Borrar lo escrito" className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-tinta-2 hover:bg-hundido" onClick={() => { setTexto(''); setSinNumero(undefined); caja.current?.focus(); }}><X aria-hidden className="size-4" /></button>}
         </div>
         {visible && (
           <div className="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-xl border border-linea bg-papel shadow-xl">
@@ -80,7 +95,7 @@ export function Buscador({ nombres, municipio, alElegirZona, alElegirCalle, alUb
               ))}
             </ul>
             <p role="status" className="px-3.5 text-[0.92rem] text-tinta-2 empty:hidden [&:not(:empty)]:pb-2.5 [&:not(:empty)]:pt-1">
-              {buscando ? 'Buscando calles…' : calles?.error && q.length >= 4 ? 'El callejero no responde. Prueba dentro de un momento.' : opciones.length ? '' : q.length < 4 ? 'Sigue escribiendo para buscar también calles.' : 'No encontramos nada con ese nombre.'}
+              {sinNumero && !/\d/.test(texto.slice(sinNumero.nombre.length)) && q.startsWith(llano(sinNumero.nombre)) ? 'Ahora escribe el número del portal.' : buscando ? 'Buscando calles…' : calles?.error && q.length >= 4 ? 'El callejero no responde. Prueba dentro de un momento.' : opciones.length ? '' : q.length < 4 ? 'Sigue escribiendo para buscar también calles.' : 'No encontramos nada con ese nombre.'}
             </p>
           </div>
         )}

@@ -5,7 +5,9 @@ import { Mapa, type Pieza } from '../components/Mapa.tsx';
 import { Buscador } from '../components/mercado/Buscador.tsx';
 import { conUnidad, cuantos, importe, unidad, useCarga, type Calle, type Sitio } from '../components/mercado/comun.ts';
 import { Evolucion, FichaCalle, FichaZona } from '../components/mercado/Ficha.tsx';
+import { Edificios, FUENTE_GASTOS } from '../components/mercado/Edificios.tsx';
 import { ListaZonas } from '../components/mercado/ListaZonas.tsx';
+import { Pestanas } from '../components/mercado/Pestanas.tsx';
 import { Vivienda } from '../components/mercado/Vivienda.tsx';
 import { Cabecera, Desplegable, EnlaceExterno, Nota, Opciones, Termino } from '../components/ui.tsx';
 import { cargarBarrios, cargarBase, cargarCalles, cargarProvincia, type Base } from '../datos/vivienda.ts';
@@ -57,6 +59,7 @@ export function Mercado({ seccion }: { seccion?: string }) {
   return (
     <>
       <Cabecera titulo="Mercado">Cuánto cuesta comprar o alquilar en cada sitio, con precios oficiales.</Cabecera>
+      <Pestanas actual="mercado" />
       {base ? <Explorador base={base} pedida={seccion ?? 'ES'} /> : error
         ? <Nota tipo="aviso">No se han podido cargar los precios. Comprueba la conexión. <button type="button" className="enlace" onClick={reintentar}>Volver a intentarlo</button></Nota>
         : <p role="status" className="text-tinta-2">Cargando precios…</p>}
@@ -193,7 +196,7 @@ function Explorador({ base, pedida }: { base: Base; pedida: string }) {
     olvidar();
     if (s) {
       setPreferido('calles');
-      setSitio({ zona: s, nombre: l.nombre, punto, refCatastral: l.refCatastral });
+      setSitio({ zona: s, nombre: l.nombre, punto, refCatastral: l.refCatastral, lugar: { ...l, punto } });
       setFoco({ de: l.municipio, caja: [[punto[0] - 0.0035, punto[1] - 0.0045], [punto[0] + 0.0035, punto[1] + 0.0045]] });
     }
     llegada.current = '';
@@ -319,6 +322,7 @@ function Explorador({ base, pedida }: { base: Base; pedida: string }) {
       {!cargando && <Vivienda a={a} zonas={zonas} provincia={provincia} compra={v.compra === 'protegida' ? 'protegida' : v.compra} alquiler={v.alquiler} porMetroCalle={rCalle?.media} />}
       {!cargando && !(enCalle && zona === municipio) && <Evolucion a={a} zonas={zonas} v={v} />}
       {!sinColor && <ListaZonas key={`${marco}${detalle}`} a={a} ids={listado} v={v} seleccion={zona} alElegir={alDetalle} titulo={titulos[nivel] ?? `${{ calles: 'Zonas', barrios: 'Barrios', distritos: 'Distritos' }[detalle]} de ${nombreDe(municipio ?? zona, buscador)}`} />}
+      {!cargando && <Edificios municipio={municipio} nombre={municipio ? buscador.municipios[municipio] : ''} provincia={provincia ?? (deComunidad?.[0])} />}
       <Fuentes base={base} />
     </>
   );
@@ -375,6 +379,14 @@ function Fuentes({ base }: { base: Base }) {
               <li><EnlaceExterno href="https://www.sedecatastro.gob.es/Accesos/SECAccvr.aspx?EJERCICIO=2027">Catastro</EnlaceExterno>: precio por m² de cada grupo de calles. Al elegir una zona o una calle, te lo abrimos en el sitio exacto.</li>
               <li><EnlaceExterno href="https://www.penotariado.com/inmobiliario/home">Notariado</EnlaceExterno>: precio de las compras por código postal.</li>
             </ul>
+          </div>
+        </Desplegable></div>
+        <div className="py-4"><Desplegable titulo="Edificios, gastos y certificados" resumen="Catastro, INE, Agencia Tributaria y Comunidad de Madrid">
+          <div className="prosa">
+            <p>En <a className="enlace" href="#/piso">Este piso</a>, el año, los metros y la planta se piden en el momento a la <strong>Dirección General del Catastro</strong>. No cubre el País Vasco ni Navarra.</p>
+            <p>La letra del certificado energético sale del registro de la <strong>Comunidad de Madrid</strong>, con más de 800.000 viviendas; la web lo revisa cada día. El ascensor, el garaje y la edad de los edificios son del <strong>INE</strong> (2021), para ciudades de más de 50.000 habitantes y capitales.</p>
+            <p>La comunidad y los tributos son la media de las viviendas alquiladas que declaran sus dueños a la <strong>Agencia Tributaria</strong>, según la comunidad donde viven. No incluye el País Vasco ni Navarra.</p>
+            <p><EnlaceExterno href="https://www.sedecatastro.gob.es/">Catastro</EnlaceExterno> · <EnlaceExterno href="https://datos.comunidad.madrid/dataset/registro_certificados_eficiencia_energetica">Certificados de Madrid</EnlaceExterno> · <EnlaceExterno href="https://www.ine.es/jaxi/Tabla.htm?tpx=56929">Ascensor y garaje</EnlaceExterno> · <EnlaceExterno href={FUENTE_GASTOS}>Gastos</EnlaceExterno></p>
           </div>
         </Desplegable></div>
         <div className="py-4"><Desplegable titulo="Mapa y callejero" resumen="Instituto Geográfico Nacional e INE">

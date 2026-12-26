@@ -45,11 +45,16 @@ export function Campo({ etiqueta, valor, onCambio, min, max, unidad, deslizador,
       <div className="relative mt-1.5">
         <input
           id={id}
-          className={unir('entrada tabular-nums', !!unidad && 'pr-12')}
+          className={unir('entrada tabular-nums', !!unidad && (unidad.length > 1 ? 'pr-12' : 'pr-8'))}
           inputMode={min < 0 ? 'text' : 'decimal'}
           autoComplete="off"
           value={texto ?? escribir(valor)}
-          onFocus={(e) => { setTexto(escribir(valor)); const el = e.currentTarget; requestAnimationFrame(() => el.select()); }}
+          onFocus={(e) => {
+            setTexto(escribir(valor));
+            const el = e.currentTarget;
+            // Seleccionar también enfoca: si ya se ha pasado a otro campo, se quitarían el foco uno a otro sin parar
+            requestAnimationFrame(() => { if (document.activeElement === el) el.select(); });
+          }}
           onChange={(e) => {
             setTexto(e.target.value);
             const n = leerNumero(e.target.value, esInteres);
@@ -211,7 +216,7 @@ export function Termino({ id, children }: { id: string; children: ReactNode }) {
   const abrir = useContext(AbrirTermino);
   return (
     <button type="button" onClick={(e) => { e.preventDefault(); abrir(id); }}
-      className="relative cursor-help font-[inherit] underline before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] decoration-marca decoration-dotted decoration-2 underline-offset-4 hover:decoration-solid">
+      className="relative cursor-help text-left font-[inherit] underline before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] decoration-marca decoration-dotted decoration-2 underline-offset-4 hover:decoration-solid">
       {children}
     </button>
   );

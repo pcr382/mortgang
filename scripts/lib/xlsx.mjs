@@ -1,6 +1,7 @@
 // Lector mínimo de .xlsx: va soltando filas mientras descomprime, sin cargar la hoja entera.
 // El de SERPAVI ocupa 71 MB y tiene hojas de 36.000 filas por 285 columnas.
-import { createInflateRaw, inflateRawSync } from 'node:zlib';
+import { createInflateRaw } from 'node:zlib';
+import { abrirZip } from './zip.mjs';
 
 const ENTIDADES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 const sinEntidades = (s) => s.replace(/&(amp|lt|gt|quot|apos|#(\d+)|#x([0-9a-f]+));/gi, (_, a, d, h) => (
@@ -14,26 +15,11 @@ function columna(ref) {
 }
 
 export function abrirXlsx(buf) {
-  // Directorio del .zip: está al final del fichero
-  let fin = buf.length - 22;
-  while (fin >= 0 && buf.readUInt32LE(fin) !== 0x06054b50) fin--;
-  if (fin < 0) throw new Error('No es un fichero .xlsx');
-  const dentro = new Map();
-  let p = buf.readUInt32LE(fin + 16);
-  for (let i = buf.readUInt16LE(fin + 10); i > 0; i--) {
-    const [largo, extra, nota] = [28, 30, 32].map((o) => buf.readUInt16LE(p + o));
-    dentro.set(buf.toString('utf8', p + 46, p + 46 + largo), { inicio: buf.readUInt32LE(p + 42), tamano: buf.readUInt32LE(p + 20) });
-    p += 46 + largo + extra + nota;
-  }
-  const crudo = (nombre) => {
-    const x = dentro.get(nombre);
-    if (!x) throw new Error(`El .xlsx no contiene ${nombre}`);
-    const o = x.inicio + 30 + buf.readUInt16LE(x.inicio + 26) + buf.readUInt16LE(x.inicio + 28);
-    return buf.subarray(o, o + x.tamano);
-  };
-  const texto = (nombre) => inflateRawSync(crudo(nombre)).toString('utf8');
+  const zip = abrirZip(buf);
+  const crudo = zip.crudo;
+  const texto = (nombre) => zip.sacar(nombre).toString('utf8');
 
-  const cadenas = dentro.has('xl/sharedStrings.xml')
+  const cadenas = zip.nombres.includes('xl/sharedStrings.xml')
     ? [...texto('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => sinEntidades([...m[1].matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map((t) => t[1]).join('')))
     : [];
   const rutas = new Map([...texto('xl/_rels/workbook.xml.rels').matchAll(/<Relationship [^>]*>/g)].map(([r]) => [/Id="([^"]+)"/.exec(r)[1], /Target="([^"]+)"/.exec(r)[1]]));

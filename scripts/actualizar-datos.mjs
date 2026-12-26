@@ -3,7 +3,7 @@
 // Cada fuente va por separado. Si una falla o devuelve algo raro, se conserva el dato
 // anterior y se avisa; la web nunca se queda sin datos ni publica disparates.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { actualizarAlquiler, actualizarCompra } from './lib/actualizar-vivienda.mjs';
+import { actualizarAlquiler, actualizarCompra, actualizarEnergia, actualizarGastos } from './lib/actualizar-vivienda.mjs';
 import { datosBce } from './lib/bce.mjs';
 import { hipotecasPorEntidad } from './lib/bde.mjs';
 import { datosIne } from './lib/ine.mjs';
@@ -58,7 +58,10 @@ const resultados = await Promise.all([
   ...FUENTES.map(actualizar),
   vivienda('Ministerio de Vivienda e INE (compra de vivienda)', actualizarCompra),
   vivienda('SERPAVI (alquileres)', actualizarAlquiler),
+  vivienda('Agencia Tributaria (gastos de comunidad)', actualizarGastos),
 ]);
+// Al final y sola: los certificados son 90 MB, y cada fuente apunta su versión en el mismo fichero
+resultados.push(await vivienda('Comunidad de Madrid (certificados energéticos)', actualizarEnergia));
 for (const r of resultados) console.log(`${r.nombre}: ${r.estado}`);
 // Si fallan todas, algo va mal de verdad: que se note en GitHub
 if (resultados.every((r) => r.error)) process.exitCode = 1;

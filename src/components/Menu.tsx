@@ -1,5 +1,5 @@
 // Botones de tema y menú de la parte de arriba
-import { BookA, ChartLine, Download, FileText, LifeBuoy, Menu as IconoMenu, Moon, ShieldCheck, Sun, Wallet, X } from 'lucide-react';
+import { BookA, ChartLine, Download, FileText, House, LifeBuoy, Menu as IconoMenu, Moon, ShieldCheck, Sun, Wallet, X } from 'lucide-react';
 import { useRef } from 'react';
 import { NOMBRE } from '../config.ts';
 import { instalar, useInstalable } from '../instalar.ts';
@@ -29,6 +29,7 @@ export function ElegirTema() {
 const ENLACES = [
   { ruta: 'datos', texto: 'Datos de hoy', Icono: ChartLine },
   { ruta: 'capacidad', texto: '¿Cuánto puedo pagar?', Icono: Wallet },
+  { ruta: 'piso', texto: 'Este piso', Icono: House },
   { ruta: 'aprender/glosario', texto: 'Glosario', Icono: BookA },
   { ruta: 'comprobacion', texto: 'Cómo se calcula', Icono: ShieldCheck },
   { ruta: 'soporte', texto: 'Soporte', Icono: LifeBuoy },

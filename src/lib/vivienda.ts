@@ -223,6 +223,12 @@ export function porEdificio(a: Almacen, zona: string, medida: Medida, edificio: 
   return ultimo(ine?.[medida]?.[edificio], a.resumen.fechas.ine, 'escrituras', 0);
 }
 
+/** Precio por m² útil en las escrituras (INE): España, municipios medianos y grandes, y barrios */
+export function escriturasDe(a: Almacen, zona: string): Dato | undefined {
+  const ine = zona === 'ES' ? a.espana.ine : nivelDe(zona) === 'barrio' ? a.compra?.barrios[zona]?.ine : a.compra?.municipios[zona]?.ine;
+  return ultimo(ine?.m2?.total, a.resumen.fechas.ine, 'escrituras', 0);
+}
+
 /** Ventas de los últimos 12 meses y su cambio frente a los 12 anteriores */
 export function ventasDe(a: Almacen, zona: string, tipo: TipoCompra): { ventas: number; variacion?: number } | undefined {
   const m = a.compra?.municipios[zona]?.ventas;

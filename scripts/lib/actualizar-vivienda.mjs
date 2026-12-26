@@ -1,6 +1,8 @@
 // Renueva los datos de «Mercado». Primero pregunta si hay algo nuevo; si no, no descarga nada.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { PROVINCIAS } from '../../src/lib/zonas.ts';
+import { apuntarCertificados, bajarEnergia, contar, ficherosEnergia, juntar, repartir, validarEnergia } from './energia.mjs';
+import { anioGastos, datosGastos, validarGastos } from './gastos.mjs';
 import { datosMinisterio, versionesMinisterio } from './ministerio.mjs';
 import { bajarSerpavi, enlaceSerpavi, leerSerpavi } from './serpavi.mjs';
 import { datosUrbanos, versionUrbanos } from './urbanos.mjs';
@@ -46,4 +48,36 @@ export async function actualizarAlquiler() {
   for (const [f, x] of Object.entries(ficheros)) guardar(`alquiler/${f}.json`, x);
   apuntar('alquiler', enlace);
   return `actualizado (${ficheros.resumen.anios.at(-1)})`;
+}
+
+/** Comunidad de Madrid: letra energética de cada vivienda. Solo baja los ficheros que han cambiado. */
+export async function actualizarEnergia() {
+  const ficheros = await ficherosEnergia();
+  const antes = leer('versiones.json')?.energia ?? {};
+  const nuevos = ficheros.filter((f) => antes[f.id] !== f.version);
+  if (!nuevos.length) return 'sin cambios';
+  const registro = new Map();
+  const carpeta = new URL('energia/', CARPETA);
+  mkdirSync(carpeta, { recursive: true });
+  for (const f of readdirSync(carpeta)) juntar(leer(`energia/${f}`), registro);
+  const habia = contar(registro);
+  for (const f of nuevos) for await (const texto of bajarEnergia(f)) apuntarCertificados(texto, registro);
+  validarEnergia(registro, habia);
+  for (const [n, x] of Object.entries(repartir(registro))) {
+    // Un edificio por línea: así, en el repositorio solo cambian las líneas con algo nuevo
+    writeFileSync(new URL(`${n}.json`, carpeta), `${JSON.stringify(x, null, 0).replaceAll('","', '",\n"')}\n`);
+  }
+  apuntar('energia', Object.fromEntries(ficheros.map((f) => [f.id, f.version])));
+  return `actualizado (${contar(registro)} viviendas)`;
+}
+
+/** Agencia Tributaria: gastos medios de comunidad, tributos y seguros. Una vez al año. */
+export async function actualizarGastos() {
+  const previo = leer('gastos.json');
+  const anio = await anioGastos(previo?.anio);
+  if (previo?.anio === anio) return 'sin cambios';
+  const d = await datosGastos(anio);
+  validarGastos(d, previo);
+  guardar('gastos.json', d);
+  return `actualizado (${anio})`;
 }

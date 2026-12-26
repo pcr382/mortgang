@@ -11,6 +11,7 @@ Web educativa para aprender, simular y comparar hipotecas en España, y para ver
 - **Comparar:** fija, mixta y variable, o tus simulaciones guardadas, según lo que haga el Euríbor.
 - **Estrategias:** acabar en X años, amortizar o guardar, cuándo amortizar, qué oferta sale mejor y si compensa cambiar de hipoteca.
 - **Mercado:** precio oficial de compra y de alquiler en un mapa: por comunidades, provincias, municipios, barrios y, en el alquiler, hasta unas pocas calles. Separa obra nueva, segunda mano y vivienda protegida.
+- **Este piso:** la ficha de una vivienda concreta. Con la dirección se rellenan los metros, la planta y el año (Catastro) y, en Madrid, el certificado energético. Dice si es cara para su zona, cuánto se paga al mes con comunidad, IBI y seguro, y permite comparar hasta seis.
 - **¿Cuánto puedo pagar?:** precio máximo según ingresos, ahorros y comunidad.
 - **Datos de hoy:** Euríbor, hipotecas por banco y por comunidad.
 - **Soporte:** quién la hace, cómo escribirle, cómo instalarla y dudas frecuentes.
@@ -51,6 +52,9 @@ py -3 scripts/contraste/contraste.py
 | `src/datos/entidades.json` | Banco de España: tipos por entidad | Solo, cada trimestre |
 | `public/vivienda/compra` y `resumen.json` | Ministerio de Vivienda (tasaciones y ventas) e INE (Indicadores Urbanos) | Solo, cada trimestre y cada año |
 | `public/vivienda/alquiler` | Ministerio de Vivienda (SERPAVI) | Solo, cada año |
+| `public/vivienda/gastos.json` | Agencia Tributaria: gastos medios de comunidad, tributos y seguros | Solo, cada año |
+| `public/vivienda/energia` | Comunidad de Madrid: letra energética de cada vivienda (CC BY 4.0) | Solo, cada mes |
+| `public/vivienda/ciudades.json` | INE 2021: ascensor, garaje y edad de los edificios | A mano, con `scripts/ciudades.mjs`, tras el próximo censo |
 | `public/vivienda/mapa` y `buscador.json` | INE: límites de municipios, barrios y secciones | **A mano**, con `scripts/mapas.mjs`, si el INE los cambia |
 | `src/datos/ofertas.json` | Webs de los bancos y, si no publican el dato, comparadores | **A mano** |
 | `src/datos/entidades-info.ts` | Nombre y zona de cada banco (orientativa) | A mano, si aparece alguno nuevo |
@@ -58,7 +62,7 @@ py -3 scripts/contraste/contraste.py
 
 GitHub ejecuta `actualizar-datos.yml` cada mañana. Antes de guardar, valida lo que recibe y pasa las pruebas; si una fuente falla o da algo raro, se queda el dato anterior y aparece un aviso en la pestaña **Actions**.
 
-El dibujo de las calles y el buscador de direcciones se piden en el momento al Instituto Geográfico Nacional (CartoCiudad, CC BY 4.0). El precio de compra calle a calle solo lo enseñan el Catastro y el Notariado, que no permiten reutilizarlo: la web enlaza a sus páginas.
+El dibujo de las calles y el buscador de direcciones se piden en el momento al Instituto Geográfico Nacional (CartoCiudad, CC BY 4.0). El año, los metros y la planta de cada vivienda se piden también en el momento al Catastro. El precio de compra calle a calle solo lo enseñan el Catastro y el Notariado, que no permiten reutilizarlo: la web enlaza a sus páginas.
 
 Ni el Banco de España ni el Ministerio ofrecen una API para estos datos: el programa sigue los mismos pasos que sus webs públicas y descarga sus Excel. Si cambian las webs, habrá que ajustar `scripts/lib/bde.mjs`, `ministerio.mjs` o `serpavi.mjs`.
 
@@ -95,6 +99,7 @@ React, TypeScript, Vite, Tailwind y Leaflet para el mapa. Los gráficos son SVG 
 - `src/lib/estrategias.ts`: acabar en X años, amortizar o guardar, equilibrio fija-mixta.
 - `src/lib/caso.ts`: lo que escribe cada persona, guardado y enlaces para compartir.
 - `src/lib/vivienda.ts`, `callejero.ts`, `mapa.ts`: precios, búsqueda de calles y geometría de «Mercado».
+- `src/lib/piso.ts`, `catastro.ts`, `energia.ts`: la ficha «Este piso».
 - `src/views`: una página por fichero.
 - `src/sw.js`: funcionamiento sin conexión. `vite.config.ts` lo completa al compilar.
 - `public/_headers`: reglas de seguridad de Cloudflare. Si la web empieza a pedir algo a otro sitio, hay que añadirlo aquí.

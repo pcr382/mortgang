@@ -19,6 +19,7 @@ const CAMINOS = [
   { href: '#/simulador', titulo: 'Tengo una oferta y quiero simularla', texto: 'Cuota, intereses, seguros, comisiones y amortizaciones cuando quieras.' },
   { href: '#/comparar', titulo: 'Dudo entre fija, mixta y variable', texto: 'Las tres frente a frente, y qué pasa con cada una si sube el Euríbor.' },
   { href: '#/mercado', titulo: 'Quiero saber cuánto cuesta una casa', texto: 'Precios oficiales de compra y alquiler en un mapa: provincias, ciudades, barrios y calles.' },
+  { href: '#/piso', titulo: 'Estoy mirando un piso concreto', texto: 'Si es caro para su zona y cuánto pagarías cada mes con la comunidad, el IBI y la hipoteca.' },
   { href: '#/estrategias', titulo: 'Quiero acabar de pagar cuanto antes', texto: 'Cuánto tendrías que poner al mes, cuánto ahorras y si te conviene más guardar.' },
 ];
 

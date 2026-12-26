@@ -20,9 +20,9 @@ export function Legal() {
         </section>
         <section>
           <h2>Los datos de tu hipoteca no salen de tu dispositivo</h2>
-          <p>No hay registro, cookies ni herramientas de seguimiento. Todo se calcula en tu navegador, y ahí se guardan tu simulación, las que decides comparar y el tema de color. Si copias un enlace para compartir, lleva dentro los datos de esa simulación: quien lo tenga puede verlos.</p>
+          <p>No hay registro, cookies ni herramientas de seguimiento. Todo se calcula en tu navegador, y ahí se guardan tu simulación, las que decides comparar, los pisos que apuntas y el tema de color. Si copias un enlace para compartir, lleva dentro los datos de esa simulación: quien lo tenga puede verlos.</p>
           <p>Como en cualquier web, la empresa que la aloja (Cloudflare) recibe tu dirección IP para poder enviarte la página.</p>
-          <p>Solo «Mercado» pide cosas a otra web: el fondo del mapa y el buscador de calles son del Instituto Geográfico Nacional, un organismo público. Para responder, recibe tu dirección IP, la zona del mapa que miras o tocas y la calle que escribes. «Mi ubicación» solo funciona si das permiso: envía ese punto al mismo buscador para saber la calle, y no lo guardamos. Nada de esto lleva los datos de tu hipoteca.</p>
+          <p>Solo «Mercado» y «Este piso» piden cosas a otras webs, las dos de organismos públicos. El fondo del mapa y el buscador de calles son del Instituto Geográfico Nacional. Para responder, recibe tu dirección IP, la zona del mapa que miras o tocas y la calle que escribes. «Mi ubicación» solo funciona si das permiso: envía ese punto al mismo buscador para saber la calle, y no lo guardamos. Al poner la dirección de un piso, el Catastro recibe tu dirección IP y la referencia de ese edificio, para decir sus metros y su año. Ni el precio ni los datos de tu hipoteca salen de aquí.</p>
           <p>Si nos escribes un correo, lo usamos solo para contestarte.</p>
           <button type="button" className="boton mt-4" onClick={() => {
             try { for (const k of Object.keys(localStorage)) if (k.startsWith('hipotecas:')) localStorage.removeItem(k); } catch { /* nada que borrar */ }
@@ -33,8 +33,8 @@ export function Legal() {
         </section>
         <section>
           <h2>Datos oficiales</h2>
-          <p>Los datos del Banco Central Europeo, el INE, el Banco de España, el Ministerio de Vivienda y Agenda Urbana, el Ministerio de Transportes y Movilidad Sostenible y el Instituto Geográfico Nacional se reproducen citando la fuente y sin alterar las cifras. Los cálculos hechos a partir de ellos (importes medios, comparaciones, la media de una calle) son nuestros y esos organismos no los avalan.</p>
-          <p>Mapas y callejero: CartoCiudad, CC BY 4.0, Instituto Geográfico Nacional (scne.es). Indicadores Urbanos y límites de municipios, barrios y secciones: INE, CC BY 4.0.</p>
+          <p>Los datos del Banco Central Europeo, el INE, el Banco de España, el Ministerio de Vivienda y Agenda Urbana, el Ministerio de Transportes y Movilidad Sostenible, el Instituto Geográfico Nacional, la Dirección General del Catastro, la Agencia Tributaria y la Comunidad de Madrid se reproducen citando la fuente y sin alterar las cifras. Los cálculos hechos a partir de ellos (importes medios, comparaciones, la media de una calle o el precio por metro de un barrio) son nuestros y esos organismos no los avalan.</p>
+          <p>Mapas y callejero: CartoCiudad, CC BY 4.0, Instituto Geográfico Nacional (scne.es). Indicadores Urbanos y límites de municipios, barrios y secciones: INE, CC BY 4.0. Certificados energéticos: Comunidad de Madrid, CC BY 4.0; de cada vivienda solo guardamos la letra y la fecha.</p>
         </section>
       </div>
     </>

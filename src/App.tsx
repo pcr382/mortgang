@@ -18,6 +18,8 @@ import { Soporte } from './views/Soporte.tsx';
 // El mapa pesa más que todo lo demás junto: se carga solo al abrir «Mercado»
 const Mercado = lazy(() => import('./views/Mercado.tsx').then((m) => ({ default: m.Mercado })));
 
+const Piso = lazy(() => import('./views/Piso.tsx').then((m) => ({ default: m.Piso })));
+
 const VISTAS: Record<string, { titulo: string; Vista: ComponentType<{ seccion?: string }> }> = {
   '': { titulo: '', Vista: Inicio },
   aprender: { titulo: 'Aprender', Vista: Aprender },
@@ -26,6 +28,7 @@ const VISTAS: Record<string, { titulo: string; Vista: ComponentType<{ seccion?: 
   estrategias: { titulo: 'Estrategias', Vista: Estrategias },
   capacidad: { titulo: '¿Cuánto puedo pagar?', Vista: Capacidad },
   mercado: { titulo: 'Mercado', Vista: Mercado },
+  piso: { titulo: 'Este piso', Vista: Piso },
   datos: { titulo: 'Datos de hoy', Vista: Datos },
   comprobacion: { titulo: 'Cómo se calcula', Vista: Comprobacion },
   soporte: { titulo: 'Soporte', Vista: Soporte },
@@ -68,6 +71,8 @@ export function App() {
   }, []);
 
   const { titulo, Vista } = VISTAS[ruta.vista];
+  // «Este piso» es la otra mitad de «Mercado»
+  const enMenu = ruta.vista === 'piso' ? 'mercado' : ruta.vista;
   useEffect(() => { document.title = titulo ? `${titulo} · ${NOMBRE}` : NOMBRE; }, [titulo]);
   const anterior = useRef<string>(undefined);
   useEffect(() => {
@@ -93,7 +98,7 @@ export function App() {
             <div className="flex items-center gap-1 lg:gap-3">
               <nav aria-label="Principal" className="hidden lg:flex">
                 {[...MENU, ...SOLO_ORDENADOR].map((m) => (
-                  <a key={m.ruta} href={`#/${m.ruta}`} aria-current={ruta.vista === m.ruta ? 'page' : undefined}
+                  <a key={m.ruta} href={`#/${m.ruta}`} aria-current={enMenu === m.ruta ? 'page' : undefined}
                     className="flex h-16 items-center border-b-[3px] border-transparent px-3 pt-[3px] font-semibold text-tinta-2 hover:text-tinta aria-[current]:border-marca aria-[current]:text-tinta">{m.texto}</a>
                 ))}
               </nav>
@@ -112,6 +117,7 @@ export function App() {
             <p className="max-w-[70ch]">Web educativa, gratuita, sin publicidad y sin relación con ningún banco. Los resultados son simulaciones, no ofertas ni consejos financieros.</p>
             <nav aria-label="Pie" className="flex flex-wrap gap-x-6 gap-y-2">
               <a className="enlace" href="#/capacidad">¿Cuánto puedo pagar?</a>
+              <a className="enlace" href="#/piso">Este piso</a>
               <a className="enlace" href="#/aprender/glosario">Glosario</a>
               <a className="enlace" href="#/comprobacion">Cómo se calcula</a>
               <a className="enlace" href="#/soporte">Soporte</a>
@@ -123,7 +129,7 @@ export function App() {
         <nav aria-label="Principal" className="no-imprimir fixed inset-x-0 bottom-0 z-30 border-t border-linea bg-papel pb-[env(safe-area-inset-bottom)] lg:hidden">
           <div className="mx-auto flex max-w-lg">
             {MENU.map((m) => (
-              <a key={m.ruta} href={`#/${m.ruta}`} aria-current={ruta.vista === m.ruta ? 'page' : undefined}
+              <a key={m.ruta} href={`#/${m.ruta}`} aria-current={enMenu === m.ruta ? 'page' : undefined}
                 className="flex min-h-[58px] flex-1 flex-col items-center justify-center gap-0.5 text-[0.78rem] font-semibold text-tinta-2 aria-[current]:text-marca max-[22.5rem]:text-[0.69rem]">
                 <m.Icono aria-hidden className="size-[22px]" />{m.texto}
               </a>

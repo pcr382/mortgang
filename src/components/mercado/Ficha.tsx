@@ -7,6 +7,7 @@ import {
 } from '../../lib/vivienda.ts';
 import { conCatastro, enlaceCatastro } from '../../lib/callejero.ts';
 import { Lineas } from '../graficos.tsx';
+import { abrirPiso } from '../piso/entrada.ts';
 import { EnlaceExterno, Termino } from '../ui.tsx';
 import { cambioPct, conUnidad, cuantos, importe, NOMBRES_COMPRA, QUE_ES, unidad, type Calle, type Sitio } from './comun.ts';
 
@@ -185,6 +186,7 @@ export function FichaZona({ a, zona, zonas, v, sitio, cargando, volver }: {
         </>
       ) : <p className="mt-4">No hay ningún dato oficial de {queBusca} aquí. Prueba con otra opción o con una zona mayor.</p>}
       {v.operacion === 'compra' && <Catastro sitio={sitio} />}
+      {sitio?.lugar && <button type="button" className="boton mt-4" onClick={() => abrirPiso(sitio.lugar!)}>Rellenar la ficha de un piso aquí</button>}
       {v.operacion === 'compra' ? <TablaCompra a={a} zonas={zonas} /> : cercano && <TablaAlquiler a={a} zona={cercano.zona} />}
     </div>
   );
