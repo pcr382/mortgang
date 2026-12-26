@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Columnas } from '../components/graficos.tsx';
-import { Campo, Termino } from '../components/ui.tsx';
+import { Campo, PieCifra, Termino } from '../components/ui.tsx';
 import { condicionesTipicas, euriborActual, ine, mercado } from '../datos/index.ts';
 import { hipotecaNueva } from '../lib/caso.ts';
 import { duracion, euros, eurosCent, eurosEje, mesLargo, pct } from '../lib/formato.ts';
@@ -96,7 +96,7 @@ export function Inicio() {
             ['Hipoteca media', euros(ine.nacional.importeMedio), `A ${ine.nacional.plazoMedio} años`],
             ['Eligen tipo fijo', `${Math.round(ine.nacional.porcentajeFijo)} de cada 100`, `Tipo oficial del BCE: ${pct(mercado.tipoOficial)}`],
           ].map(([n, v, nota], i) => (
-            <div key={i}><dt className="text-tinta-2">{n}</dt><dd className="mt-1 text-[1.7rem] font-semibold leading-tight">{v}</dd><dd className="mt-1 text-[0.95rem] text-tinta-2">{nota}</dd></div>
+            <div key={i}><dt className="text-tinta-2">{n}</dt><dd className="mt-1 text-left text-[1.7rem] font-semibold leading-tight">{v}</dd><dd><PieCifra className="mt-1">{nota}</PieCifra></dd></div>
           ))}
         </dl>
         <a className="enlace mt-6 inline-block" href="#/datos">Ver Euríbor, bancos y comunidades</a>

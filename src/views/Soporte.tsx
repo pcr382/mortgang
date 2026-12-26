@@ -51,7 +51,7 @@ export function Soporte() {
       <section className="panel grid gap-x-12 gap-y-8 p-5 sm:p-8 lg:grid-cols-[2fr_3fr]">
         <div>
           <h2>{AUTOR}</h2>
-          <p className="mt-1 text-tinta-2">{PROFESION}</p>
+          <p className="mt-1 text-left text-balance text-tinta-2">{PROFESION}</p>
           <p className="mt-4 max-w-[48ch]">{NOMBRE} es un proyecto personal: gratis, sin publicidad y sin relación con ningún banco.</p>
         </div>
         <div>

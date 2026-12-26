@@ -22,6 +22,18 @@ function sinConexion(): Plugin {
   };
 }
 
+/** Entre una cifra y su «€» o su «%» pone un espacio que no se parte: así el símbolo nunca queda solo en la línea siguiente. */
+function cifrasJuntas(): Plugin {
+  return {
+    name: 'cifras-juntas',
+    enforce: 'pre',
+    transform(codigo, id) {
+      if (!/\/src\/.+\.(tsx?|json)$/.test(id)) return;
+      return { code: codigo.replace(/([\d}]) (?=[€%])/g, '$1\u00a0'), map: null };
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), sinConexion()],
+  plugins: [cifrasJuntas(), react(), tailwindcss(), sinConexion()],
 });

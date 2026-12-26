@@ -165,16 +165,21 @@ export function Desplegable({ titulo, resumen, children, abierto }: { titulo: Re
   );
 }
 
+/** Letra pequeña bajo una cifra: en columnas muy estrechas no se justifica, porque quedarían dos o tres palabras sueltas por línea. */
+export function PieCifra({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={unir('@container text-[0.95rem] text-tinta-2', className)}><div className="hyphens-manual text-left @min-[14rem]:hyphens-auto @min-[14rem]:text-justify">{children}</div></div>;
+}
+
 /** Una cifra con su nombre. */
 export function Cifra({ etiqueta, valor, nota, grande, color }: { etiqueta: ReactNode; valor: ReactNode; nota?: ReactNode; grande?: boolean; color?: string }) {
   return (
     <div>
       <div className="flex items-center gap-1.5 text-[0.95rem] leading-tight text-tinta-2">
         {color && <span aria-hidden className="size-2.5 shrink-0 rounded-[3px]" style={{ background: color }} />}
-        <span>{etiqueta}</span>
+        <span className="text-left">{etiqueta}</span>
       </div>
-      <div className={unir('mt-1 font-semibold leading-none tracking-tight', grande ? 'text-[clamp(2.5rem,1.9rem+2.6vw,3.6rem)]' : 'text-[1.6rem]')}>{valor}</div>
-      {nota && <div className="mt-1.5 text-[0.95rem] leading-snug text-tinta-2">{nota}</div>}
+      <div className={unir('mt-1 text-left font-semibold leading-none tracking-tight', grande ? 'text-[clamp(2.5rem,1.9rem+2.6vw,3.6rem)]' : 'text-[1.6rem]')}>{valor}</div>
+      {nota && (grande ? <div className="mt-1.5 text-[0.95rem] leading-snug text-tinta-2">{nota}</div> : <PieCifra className="mt-1.5 leading-snug">{nota}</PieCifra>)}
     </div>
   );
 }

@@ -146,7 +146,7 @@ function Ofertas({ zona, setZona }: { zona: string; setZona: (z: string) => void
               return (
                 <tr key={o.id} className="[&_td]:align-top">
                   <td className="min-w-44"><button type="button" className="text-left font-semibold underline decoration-linea-fuerte underline-offset-4" onClick={() => { cambiar({ nombre: `${o.banco} ${o.tipo}` }); cambiarHipoteca(aplicarOferta(caso.hipoteca, o)); location.hash = '#/simulador'; }}>{o.banco}</button>
-                    {(o.nota || o.ingresos || o.minimo) && <span className="block text-[0.88rem] leading-tight text-tinta-2">{[o.ingresos && `Ingresos desde ${euros(o.ingresos)} al mes.`, o.minimo && `Préstamo desde ${euros(o.minimo)}.`, o.nota].filter(Boolean).join(' ')}</span>}</td>
+                    {(o.nota || o.ingresos || o.minimo) && <span className="block text-[0.88rem] leading-tight text-tinta-2 sm:text-justify sm:hyphens-auto">{[o.ingresos && `Ingresos desde ${euros(o.ingresos)} al mes.`, o.minimo && `Préstamo desde ${euros(o.minimo)}.`, o.nota].filter(Boolean).join(' ')}</span>}</td>
                   <td className="min-w-32 font-semibold">{condiciones(o)}</td>
                   <td className="min-w-32">{!o.productos ? 'Igual: no pide nada' : tieneSinProductos(o) ? condiciones(o, true) : '—'}</td>
                   <td>{com === undefined ? '—' : com ? pct(com) : 'No'}</td>
