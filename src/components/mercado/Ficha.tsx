@@ -184,7 +184,7 @@ export function FichaZona({ a, zona, zonas, v, sitio, cargando, volver }: {
           <p className="mt-3 text-[0.95rem] text-tinta-2">{QUE_ES[cercano.dato.fuente]}, {fecha}.{cercano.dato.casos !== undefined && cercano.dato.casos < 30 && ` Solo hay ${cuantos(cercano.dato.casos)}: tómalo como una pista.`}</p>
           <Rango dato={cercano.dato} v={v} />
         </>
-      ) : <p className="mt-4">No hay ningún dato oficial de {queBusca} aquí. Prueba con otra opción o con una zona mayor.</p>}
+      ) : <p className="mt-4">{nivel === 'pais' && v.operacion === 'alquiler' ? 'De toda España solo se publica el alquiler de pisos y casas juntos. Toca una provincia en el mapa para ver el de las casas, o elige «Pisos».' : `No hay ningún dato oficial de ${queBusca} aquí. Prueba con otra opción o con una zona mayor.`}</p>}
       {v.operacion === 'compra' && <Catastro sitio={sitio} />}
       {sitio?.lugar && <button type="button" className="boton mt-4" onClick={() => abrirPiso(sitio.lugar!)}>Rellenar la ficha de un piso aquí</button>}
       {v.operacion === 'compra' ? <TablaCompra a={a} zonas={zonas} /> : cercano && <TablaAlquiler a={a} zona={cercano.zona} />}

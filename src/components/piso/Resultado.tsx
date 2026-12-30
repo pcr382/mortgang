@@ -88,6 +88,14 @@ function Fila({ nombre, children }: { nombre: ReactNode; children: ReactNode }) 
   return <div className="grid gap-x-6 gap-y-1 py-3.5 sm:grid-cols-[9.5rem_1fr]"><dt className="font-semibold">{nombre}</dt><dd>{children}</dd></div>;
 }
 
+/** En qué fijarse al ir a verlo, según la planta */
+function consejoPlanta(planta: string): string {
+  if (planta === 'Casa') return 'Es una casa: el tejado, la fachada y la calefacción los mantienes tú. Pregunta cuándo se arreglaron por última vez.';
+  if (planta === 'Bajo') return 'Es un bajo: mira la luz, el ruido de la calle, la humedad y si hay rejas.';
+  if (planta === 'Ático') return 'Es un ático: mira el aislamiento del techo y pregunta si ha habido goteras. Si tiene terraza, comprueba en la nota simple que es de uso privado.';
+  return `Es un ${planta.toLowerCase()}: ${altura(planta) <= 2 ? 'mira cuánta luz entra y si se oye la calle' : 'con ascensor suele tener más luz y menos ruido que las plantas bajas'}.`;
+}
+
 export function ElEdificio({ p, municipio, energia }: { p: Piso; municipio?: string; energia?: Energia }) {
   const ciudad = useCiudad(p.municipio);
   const edad = p.anio && new Date().getFullYear() - p.anio;
@@ -100,6 +108,7 @@ export function ElEdificio({ p, municipio, energia }: { p: Piso; municipio?: str
       <h2>El edificio</h2>
       <dl className="mt-2 divide-y divide-linea">
         <Fila nombre="Año">{p.anio ? <>{p.anio}{edad! >= 50 && <>. Tiene {edad} años: pide el informe de la última inspección (<Termino id="ite">ITE</Termino>) y si hay obras pendientes</>}.</> : 'Pon la dirección para saberlo, o míralo en la nota simple.'}</Fila>
+        <Fila nombre="Planta">{p.planta ? <>{consejoPlanta(p.planta)} La media de la zona junta todas las plantas, así que no cambia la comparación del precio.</> : 'Elígela en el formulario y te decimos en qué fijarte.'}</Fila>
         <Fila nombre="Ascensor">
           {p.ascensor === 'no' ? (altura(p.planta) >= 3 ? <>No tiene, y es un {p.planta.toLowerCase()}. Pregunta si la comunidad piensa ponerlo: es una obra cara que se paga entre todos. </> : 'No tiene. ') : p.ascensor === 'si' ? 'Sí tiene. ' : ''}
           {ciudad?.ascensor !== undefined ? `En ${municipio}, ${ciudad.ascensor} de cada 100 viviendas tienen ascensor.` : p.ascensor === 'nose' ? 'Mira si lo pone el anuncio.' : ''}

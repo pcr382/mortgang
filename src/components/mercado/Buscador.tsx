@@ -67,9 +67,18 @@ export function Buscador({ nombres, municipio: mirado, etiqueta = '¿Dónde?', e
   };
   const visible = abierto && q.length >= 2;
 
+  // Se cierra al tocar fuera o al pasar a otro control. Si solo se esconde el teclado («Listo» en el iPhone), los resultados se quedan.
+  const marco = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!visible) return undefined;
+    const fuera = (e: PointerEvent) => { if (!marco.current?.contains(e.target as Node)) setAbierto(false); };
+    document.addEventListener('pointerdown', fuera);
+    return () => document.removeEventListener('pointerdown', fuera);
+  }, [visible]);
+
   return (
     <div className="relative flex items-end gap-2">
-      <div className="min-w-0 flex-1" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setAbierto(false); }}>
+      <div ref={marco} className="min-w-0 flex-1" onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setAbierto(false); }}>
         <label htmlFor={id} className="mb-1.5 block font-semibold leading-tight">{etiqueta}</label>
         <div className="relative">
           <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-tinta-2" />

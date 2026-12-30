@@ -1,7 +1,7 @@
 /** Nombre de la web. Si lo cambias, cambia también index.html y manifest.webmanifest. */
 export const NOMBRE = 'Mortgang';
 /** Fecha en la que se revisaron a mano los impuestos y los textos legales. */
-export const REVISION_LEGAL = '2026-12-25';
+export const REVISION_LEGAL = '2026-12-31';
 
 /** Quién la hace y cómo contactar (página «Soporte»). */
 export const AUTOR = 'Francisco Carreño Rodríguez';

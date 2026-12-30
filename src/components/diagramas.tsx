@@ -353,6 +353,30 @@ export function DiagramaDecision() {
   );
 }
 
+// ── Ayuda de la familia ─────────────────────────────────────────────────────
+export function DiagramaFamilia() {
+  const ramas = [
+    { si: 'No necesitan que lo devuelvas', haz: 'Donación', texto: 'En casi toda España un hijo paga poco o nada. No cuenta como deuda para el banco.' },
+    { si: 'Quieren recuperarlo, o tu comunidad cobra mucho', haz: 'Préstamo al 0 %', texto: 'Sin impuestos, pero hay que devolverlo de verdad. El banco lo cuenta como una deuda más.' },
+    { si: 'No tienen el dinero, pero sí una casa pagada', haz: 'Aval o doble garantía', texto: 'Sin impuestos. Si tú no pagas, responden ellos con lo que tienen.' },
+  ];
+  return (
+    <Figura ancha titulo="Tres formas de ayudar">
+      <div className="mx-auto w-fit rounded-xl border-2 border-marca bg-marca-suave px-4 py-2.5 text-center font-semibold">Tu familia quiere ayudarte con la casa</div>
+      <div aria-hidden className="mx-auto h-5 w-0.5 bg-linea-fuerte" />
+      <div className="grid gap-3 sm:grid-cols-3 sm:border-t-2 sm:border-linea-fuerte sm:pt-4">
+        {ramas.map((r) => (
+          <div key={r.haz} className="rounded-xl border border-linea-fuerte p-3.5">
+            <p className="!mt-0 text-[0.98rem] leading-snug text-tinta-2">{r.si}</p>
+            <p className="!mt-2 font-semibold"><span aria-hidden>→ </span>{r.haz}</p>
+            <p className="!mt-1 text-[0.98rem] leading-snug">{r.texto}</p>
+          </div>
+        ))}
+      </div>
+    </Figura>
+  );
+}
+
 // ── Lo que pasó de verdad ───────────────────────────────────────────────────
 const DESDE = '2004-01';
 export function DemoHistoria() {

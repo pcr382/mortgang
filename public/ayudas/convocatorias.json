@@ -1,0 +1,360 @@
+{
+ "actualizado": "2026-12-30",
+ "convocatorias": [
+  {
+   "id": "950972",
+   "titulo": "Subvenciones para promover la construcción, rehabilitación y adquisición de vivienda para jóvenes",
+   "quien": "Sant Jaume dels Domenys",
+   "nivel": "local",
+   "zonas": [
+    "CT"
+   ],
+   "publicada": "2026-12-22",
+   "desde": "2027-01-01",
+   "hasta": "2027-06-30",
+   "dinero": 6500
+  },
+  {
+   "id": "943065",
+   "titulo": "Ayudas para gastos de notaría y registro a jóvenes que adquieran su primera vivienda en Isuerre",
+   "quien": "Isuerre",
+   "nivel": "local",
+   "zonas": [
+    "AR"
+   ],
+   "publicada": "2026-11-18",
+   "plazo": "Conforme a la publicación que se realice en BOP (10 días hábiles)",
+   "dinero": 1000
+  },
+  {
+   "id": "938453",
+   "titulo": "Subvenciones para la compra de vivienda en municipios o núcleos de población de hasta 10.000 habitantes en la Comunitat Valenciana para la…",
+   "quien": "Comunitat Valenciana",
+   "nivel": "autonomica",
+   "zonas": [
+    "VC"
+   ],
+   "publicada": "2026-10-28",
+   "desde": "2026-10-22",
+   "hasta": "2026-11-04",
+   "dinero": 6320000
+  },
+  {
+   "id": "937771",
+   "titulo": "Ayudas para la redacción de proyectos de autoconstrucción de primera vivienda del Ayuntamiento de Barlovento. Anualidad 2026",
+   "quien": "Barlovento",
+   "nivel": "local",
+   "zonas": [
+    "CN"
+   ],
+   "publicada": "2026-10-26",
+   "plazo": "Diez días hábiles a partir del día siguiente a la publicación en el BOP",
+   "dinero": 8000
+  },
+  {
+   "id": "933993",
+   "titulo": "Subvención para la compra o autopromoción de primera vivienda, ejercicio 2026",
+   "quien": "Almussafes",
+   "nivel": "local",
+   "zonas": [
+    "VC"
+   ],
+   "publicada": "2026-10-07",
+   "plazo": "Diez días a contar desde el día siguiente a la publicación del anuncio en el BOP.",
+   "dinero": 35000
+  },
+  {
+   "id": "933031",
+   "titulo": "Subvenciones en materia de ayudas a la adquisición de la primera vivienda. Año 2026",
+   "quien": "El Almendro",
+   "nivel": "local",
+   "zonas": [
+    "AN"
+   ],
+   "publicada": "2026-10-02",
+   "plazo": "Veinte días desde la publicación del extracto de la convocatoria en el BOP.",
+   "dinero": 7000
+  },
+  {
+   "id": "932970",
+   "titulo": "Adquisición de vivienda en propiedad por los jóvenes para contribuir al reto demográfico en el marco de la estrategia de desarrollo territorial de la comarca del condado",
+   "quien": "Diputación Provincial de Jaén",
+   "nivel": "local",
+   "zonas": [
+    "AN"
+   ],
+   "publicada": "2026-10-01",
+   "hasta": "2026-12-31",
+   "dinero": 300000
+  },
+  {
+   "id": "931791",
+   "titulo": "Ayudas para gastos de notaría y registro a jóvenes que adquieran su primera vivienda en Longares, 2026",
+   "quien": "Longares",
+   "nivel": "local",
+   "zonas": [
+    "AR"
+   ],
+   "publicada": "2026-09-25",
+   "hasta": "2026-12-15",
+   "dinero": 2000
+  },
+  {
+   "id": "931405",
+   "titulo": "Subvención gastos notaría y registro a jóvenes (primera vivienda)",
+   "quien": "Isuerre",
+   "nivel": "local",
+   "zonas": [
+    "AR"
+   ],
+   "publicada": "2026-09-24",
+   "plazo": "Conforme a la publicación que se realice en BOP (10 días hábiles)",
+   "dinero": 1000
+  },
+  {
+   "id": "931240",
+   "titulo": "Subvenciones en régimen de concurrencia competitiva en materia de ayudas para adquisición de primera vivienda para jóvenes menores de 35 años",
+   "quien": "Alcaracejos",
+   "nivel": "local",
+   "zonas": [
+    "AN"
+   ],
+   "publicada": "2026-09-23",
+   "desde": "2026-10-01",
+   "hasta": "2026-10-21",
+   "dinero": 4000
+  },
+  {
+   "id": "929951",
+   "titulo": "Subvenciones destinadas al fomento de la adquisición o autopromoción de primera vivienda para jóvenes en la isla de La Palma",
+   "quien": "Cabildo Insular de La Palma",
+   "nivel": "local",
+   "zonas": [
+    "CN"
+   ],
+   "publicada": "2026-09-16",
+   "plazo": "15 días hábiles, desde el día siguiente al de la publicación extracto de la convocatoria en el BOP",
+   "dinero": 200000
+  },
+  {
+   "id": "925229",
+   "titulo": "Ayudas para la adquisición o autopromoción de viviendas en ayuntamientos de la Comunidad Autónoma de Galicia con población residente igual o inferior a 10.000 habitan",
+   "quien": "Galicia",
+   "nivel": "autonomica",
+   "zonas": [
+    "GA"
+   ],
+   "publicada": "2026-08-17",
+   "desde": "2026-08-27",
+   "hasta": "2026-11-16",
+   "dinero": 2586284
+  },
+  {
+   "id": "923207",
+   "titulo": "Ayudas adquisición primera vivienda el año 2026",
+   "quien": "Andratx",
+   "nivel": "local",
+   "zonas": [
+    "IB"
+   ],
+   "publicada": "2026-08-03",
+   "plazo": "Pasados 20 días naturales de su publicación en el BOIB",
+   "dinero": 45000
+  },
+  {
+   "id": "918905",
+   "titulo": "Subvenciones otorgadas por el ayuntamiento de Villanueva de los Castillejos, para la adquisición de la primera vivienda. 2026",
+   "quien": "Villanueva de los Castillejos",
+   "nivel": "local",
+   "zonas": [
+    "AN"
+   ],
+   "publicada": "2026-07-13",
+   "plazo": "15 días hábiles a partir del dia al de la publicación del extracto en BOP huelva",
+   "dinero": 5000
+  },
+  {
+   "id": "917264",
+   "titulo": "Ayudas económicas por la adquisición de primera vivienda del año 2026",
+   "quien": "Santa Eulària des Riu",
+   "nivel": "local",
+   "zonas": [
+    "IB"
+   ],
+   "publicada": "2026-07-04",
+   "plazo": "20 días hábiles desde día siguiente a la publicación en el BOIB del extracto de la convocatoria",
+   "dinero": 60000
+  },
+  {
+   "id": "909603",
+   "titulo": "Subvención para la adquisición de la primera vivienda destinada a jóvenes en el municipio de Aguilar de Campoo",
+   "quien": "Aguilar de Campoo",
+   "nivel": "local",
+   "zonas": [
+    "CL"
+   ],
+   "publicada": "2026-06-01",
+   "hasta": "2026-09-30",
+   "dinero": 35000
+  },
+  {
+   "id": "906741",
+   "titulo": "Ayudas dirigidas a jóvenes para la compra, construcción, reforma y/o rehabilitación de vivienda en el ámbito rural, 2026",
+   "quien": "Diputación Provincial de Palencia",
+   "nivel": "local",
+   "zonas": [
+    "CL"
+   ],
+   "publicada": "2026-05-20",
+   "hasta": "2026-06-19",
+   "dinero": 170000
+  },
+  {
+   "id": "901894",
+   "titulo": "Subvenciones destinadas a la adquisición, construcción y rehabilitación de viviendas en Ampudia año 2026",
+   "quien": "Ampudia",
+   "nivel": "local",
+   "zonas": [
+    "CL"
+   ],
+   "publicada": "2026-04-27",
+   "hasta": "2026-12-31",
+   "dinero": 36000
+  },
+  {
+   "id": "900908",
+   "titulo": "Ayudas a la natalidad, primera vivienda y familia numerosa año 2026",
+   "quien": "Tous",
+   "nivel": "local",
+   "zonas": [
+    "VC"
+   ],
+   "publicada": "2026-04-23",
+   "hasta": "2026-11-30",
+   "dinero": 24000
+  },
+  {
+   "id": "900858",
+   "titulo": "Ayudas para gastos de registro y notaría para jóvenes que adquieran su primera vivienda",
+   "quien": "Ejea de los Caballeros",
+   "nivel": "local",
+   "zonas": [
+    "AR"
+   ],
+   "publicada": "2026-04-22",
+   "hasta": "2026-09-30",
+   "dinero": 16000
+  },
+  {
+   "id": "900572",
+   "titulo": "Ayudas a la adquisición de viviendas y solares y construcción y rehabilitación de viviendas en el casco histórico de Petrer durante el ejercicio 2026",
+   "quien": "Petrer",
+   "nivel": "local",
+   "zonas": [
+    "VC"
+   ],
+   "publicada": "2026-04-22",
+   "desde": "2026-04-24",
+   "hasta": "2026-09-30",
+   "dinero": 80000
+  },
+  {
+   "id": "897362",
+   "titulo": "Subvenciones para el fomento adquisición vivienda por parte de las personas jóvenes Canarias 2026",
+   "quien": "Canarias",
+   "nivel": "autonomica",
+   "zonas": [
+    "CN"
+   ],
+   "publicada": "2026-04-07",
+   "dinero": 4507709
+  },
+  {
+   "id": "896931",
+   "titulo": "Programa de axudas para a adquisición de vivenda na Comunidade Autónoma de Galicia e se procede a súa convocatoria para o ano 2026 (Código de procedemento VI501A)",
+   "quien": "Galicia",
+   "nivel": "autonomica",
+   "zonas": [
+    "GA"
+   ],
+   "publicada": "2026-04-06",
+   "desde": "2026-04-15",
+   "hasta": "2026-10-15",
+   "dinero": 2000000
+  },
+  {
+   "id": "893645",
+   "titulo": "Ayudas para la financiación de gastos de notaría y registro a jóvenes que adquieran su primera vivienda en el municipio de Pedrola 2026",
+   "quien": "Pedrola",
+   "nivel": "local",
+   "zonas": [
+    "AR"
+   ],
+   "publicada": "2026-03-17",
+   "hasta": "2026-10-01",
+   "dinero": 5000
+  },
+  {
+   "id": "887686",
+   "titulo": "Subvención para la financiación de los gastos de notaría y registro de la propiedad a jóvenes que adquieran su primera vivienda en el municipio de Calahorra",
+   "quien": "Calahorra",
+   "nivel": "local",
+   "zonas": [
+    "RI"
+   ],
+   "publicada": "2026-02-17",
+   "desde": "2026-02-19",
+   "hasta": "2026-10-30",
+   "dinero": 30000
+  },
+  {
+   "id": "868874",
+   "titulo": "Anualidad 2025 de las Subvenciones para la redacción de proyectos de autoconstrucción de primera vivienda del Ayuntamiento de Barlovento",
+   "quien": "Barlovento",
+   "nivel": "local",
+   "zonas": [
+    "CN"
+   ],
+   "publicada": "2025-11-14",
+   "plazo": "Diez días hábiles a partir del día siguiente a la publicación en el BOP",
+   "dinero": 8000
+  },
+  {
+   "id": "867987",
+   "titulo": "Ayudas para adquisición de vivienda para jóvenes en Villamuriel de Cerrato",
+   "quien": "Villamuriel de Cerrato",
+   "nivel": "local",
+   "zonas": [
+    "CL"
+   ],
+   "publicada": "2025-11-11",
+   "desde": "2026-01-01",
+   "hasta": "2026-12-31",
+   "dinero": 10000
+  },
+  {
+   "id": "867795",
+   "titulo": "Subvenciones en materia de rehabilitación, adquisición y/o construcción de viviendas para jóvenes menores de 35 años",
+   "quien": "Sariñena",
+   "nivel": "local",
+   "zonas": [
+    "AR"
+   ],
+   "publicada": "2025-11-10",
+   "hasta": "2025-11-30",
+   "dinero": 45000
+  },
+  {
+   "id": "865164",
+   "titulo": "Ayuda 2025-2026 directa a la entrada de vivienda protegida de nueva construcción, según Resolución 15/10/2025, que convoca",
+   "quien": "Extremadura",
+   "nivel": "autonomica",
+   "zonas": [
+    "EX"
+   ],
+   "publicada": "2025-10-28",
+   "plazo": "Un año desde la publicación en DOE",
+   "dinero": 3152000
+  }
+ ]
+}

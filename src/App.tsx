@@ -5,6 +5,7 @@ import { ProveedorGlosario } from './components/ui.tsx';
 import { NOMBRE } from './config.ts';
 import { ProveedorEstado } from './estado.tsx';
 import { Aprender } from './views/Aprender.tsx';
+import { Ayudas } from './views/Ayudas.tsx';
 import { Capacidad } from './views/Capacidad.tsx';
 import { Comparar } from './views/Comparar.tsx';
 import { Comprobacion } from './views/Comprobacion.tsx';
@@ -27,6 +28,7 @@ const VISTAS: Record<string, { titulo: string; Vista: ComponentType<{ seccion?: 
   comparar: { titulo: 'Comparar', Vista: Comparar },
   estrategias: { titulo: 'Estrategias', Vista: Estrategias },
   capacidad: { titulo: '¿Cuánto puedo pagar?', Vista: Capacidad },
+  ayudas: { titulo: 'Ayudas para comprar', Vista: Ayudas },
   mercado: { titulo: 'Mercado', Vista: Mercado },
   piso: { titulo: 'Este piso', Vista: Piso },
   datos: { titulo: 'Datos de hoy', Vista: Datos },
@@ -44,7 +46,7 @@ const MENU = [
   { ruta: 'mercado', texto: 'Mercado', Icono: MapPinned },
 ] as const;
 /** En el móvil, estas van en el menú de arriba a la derecha */
-const SOLO_ORDENADOR = [{ ruta: 'datos', texto: 'Datos' }, { ruta: 'soporte', texto: 'Soporte' }] as const;
+const SOLO_ORDENADOR = [{ ruta: 'ayudas', texto: 'Ayudas' }, { ruta: 'datos', texto: 'Datos' }, { ruta: 'soporte', texto: 'Soporte' }] as const;
 
 function leerRuta() {
   const [vista = '', seccion] = location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
@@ -117,6 +119,7 @@ export function App() {
             <p className="max-w-[70ch]">Web educativa, gratuita, sin publicidad y sin relación con ningún banco. Los resultados son simulaciones, no ofertas ni consejos financieros.</p>
             <nav aria-label="Pie" className="flex flex-wrap gap-x-6 gap-y-2">
               <a className="enlace" href="#/capacidad">¿Cuánto puedo pagar?</a>
+              <a className="enlace" href="#/ayudas">Ayudas</a>
               <a className="enlace" href="#/piso">Este piso</a>
               <a className="enlace" href="#/aprender/glosario">Glosario</a>
               <a className="enlace" href="#/comprobacion">Cómo se calcula</a>

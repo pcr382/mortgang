@@ -18,7 +18,7 @@ import {
   cadena, cortes, datoDe, fechaDato, grupoDe, municipioDe, nivelDe, nombreClaro, nombreDe, provinciaDe, resumenCalle,
   type Almacen, type Operacion, type TipoAlquiler, type TipoCompra, type Vista,
 } from '../lib/vivienda.ts';
-import { COMUNIDADES, PROVINCIAS } from '../lib/zonas.ts';
+import { COMUNIDADES, PROVINCIAS, zonaComunidad } from '../lib/zonas.ts';
 
 type Detalle = 'calles' | 'barrios' | 'distritos';
 
@@ -70,7 +70,8 @@ export function Mercado({ seccion }: { seccion?: string }) {
 function Explorador({ base, pedida }: { base: Base; pedida: string }) {
   const { buscador } = base;
   const existe = nivelDe(pedida) !== undefined && (!municipioDe(pedida, buscador) ? !/^(\d|ES\d)/.test(pedida) : municipioDe(pedida, buscador)! in buscador.municipios);
-  const zona = existe ? pedida : 'ES';
+  // Las comunidades con una sola provincia se miran como provincia: así tienen sus municipios
+  const zona = !existe ? 'ES' : nivelDe(pedida) === 'comunidad' ? zonaComunidad(pedida.slice(1)) : pedida;
   const nivel = nivelDe(zona)!;
   const municipio = municipioDe(zona, buscador);
   const provincia = provinciaDe(zona, buscador);
@@ -85,12 +86,17 @@ function Explorador({ base, pedida }: { base: Base; pedida: string }) {
   const arriba = useRef<HTMLDivElement>(null);
   const ficha = useRef<HTMLDivElement>(null);
   useEffect(() => { try { localStorage.setItem(CLAVE, JSON.stringify(v)); } catch { /* da igual */ } }, [v]);
-  const cambiar = (c: Partial<Vista>) => setV((x) => {
-    const n = { ...x, ...c };
+  const [cambioSolo, setCambioSolo] = useState<string>();
+  const cambiar = (c: Partial<Vista>) => {
+    const n = { ...v, ...c };
+    setCambioSolo(undefined);
     // No se publica el precio medio de las protegidas, solo por metro
-    if (n.operacion === 'compra' && n.compra === 'protegida' && n.medida === 'precio') { if (c.medida) n.compra = 'total'; else n.medida = 'm2'; }
-    return n;
-  });
+    if (n.operacion === 'compra' && n.compra === 'protegida' && n.medida === 'precio') {
+      const porque = 'De la vivienda protegida solo se publica el precio por metro';
+      if (c.medida) { n.compra = 'total'; setCambioSolo(`${porque}: para ver el total hemos pasado a «Todas».`); } else { n.medida = 'm2'; setCambioSolo(`${porque}: hemos pasado a «Por m²».`); }
+    }
+    setV(n);
+  };
 
   // ── Datos ──
   const conBarrios = useMemo(() => new Set(Object.values(buscador.barrios).map(([, m]) => m)), [buscador]);
@@ -134,7 +140,13 @@ function Explorador({ base, pedida }: { base: Base; pedida: string }) {
 
   // Dentro de un municipio, el precio de compra solo se publica por barrios
   const sinColor = v.operacion === 'compra' && !!municipio && detalle !== 'barrios';
-  const valores = useMemo(() => new Map(ids.flatMap((id) => { const d = sinColor ? undefined : datoDe(a, id, v); return d ? [[id, d.valor] as const] : []; })), [ids, a, v, sinColor]);
+  // De algunos tipos de vivienda no hay precio por municipios o barrios: el mapa enseña entonces el de todas
+  const vMapa = useMemo<Vista>(() => {
+    if (v.operacion !== 'compra' || v.compra === 'total' || ids.some((id) => datoDe(a, id, v))) return v;
+    const todas: Vista = { ...v, compra: 'total' };
+    return ids.some((id) => datoDe(a, id, todas)) ? todas : v;
+  }, [ids, a, v]);
+  const valores = useMemo(() => new Map(ids.flatMap((id) => { const d = sinColor ? undefined : datoDe(a, id, vMapa); return d ? [[id, d.valor] as const] : []; })), [ids, a, vMapa, sinColor]);
   const deComunidad = nivel === 'comunidad' ? COMUNIDADES[zona.slice(1)].provincias : undefined;
   const limites = useMemo(() => cortes([...valores].filter(([id]) => !deComunidad || deComunidad.includes(id.slice(1))).map(([, x]) => x)), [valores, deComunidad]);
   const piezas = useMemo<Pieza[]>(() => ids.map((id) => {
@@ -250,7 +262,7 @@ function Explorador({ base, pedida }: { base: Base; pedida: string }) {
     { valor: 'calles', texto: 'Unas calles' }, ...(hayBarrios ? [{ valor: 'barrios', texto: 'Barrios' }] : []), ...(new Set(ids.map((i) => i.slice(0, 7))).size > 1 || detalle !== 'calles' ? [{ valor: 'distritos', texto: 'Distritos' }] : []),
   ] as { valor: Detalle; texto: string }[]) : [];
   const rotulo = (id: string) => {
-    const valor = datoDe(a, id, v)?.valor;
+    const valor = datoDe(a, id, vMapa)?.valor;
     return { nombre: nombreClaro(id, buscador), dato: valor !== undefined ? conUnidad(valor, v) : sinColor && id.length > 5 ? 'Toca para ver su precio' : 'Sin precio oficial' };
   };
   const mediaCalle = enCalle && zona === municipio && v.operacion === 'alquiler' ? resumenCalle(a, enCalle.tramos, v)?.media : undefined;
@@ -276,6 +288,10 @@ function Explorador({ base, pedida }: { base: Base; pedida: string }) {
               : <Opciones<TipoAlquiler> oculta etiqueta="Tipo de vivienda" valor={v.alquiler} opciones={[{ valor: 'piso', texto: 'Pisos' }, { valor: 'casa', texto: 'Casas' }]} onCambio={(alquiler) => cambiar({ alquiler })} />}
           </div>
           <Opciones oculta etiqueta="Precio por metro o entero" valor={v.medida} opciones={[{ valor: 'm2', texto: 'Por m²' }, { valor: 'precio', texto: v.operacion === 'compra' ? 'Total' : 'Al mes' }]} onCambio={(medida) => cambiar({ medida })} />
+        </div>
+        <div role="status" className="text-[0.98rem] empty:hidden [&>p+p]:mt-1.5">
+          {cambioSolo && <p>{cambioSolo}</p>}
+          {vMapa !== v && !sinColor && <p>El precio de {v.compra === 'nueva' ? 'la obra nueva' : v.compra === 'usada' ? 'la segunda mano' : 'la vivienda protegida'} no se publica por {nivel === 'provincia' ? 'municipios' : 'barrios'}: el mapa y la lista enseñan el de todas las viviendas.</p>}
         </div>
       </div>
 
@@ -305,7 +321,7 @@ function Explorador({ base, pedida }: { base: Base; pedida: string }) {
               <span className="mt-0.5 flex items-center gap-1.5 font-semibold leading-tight">{enMapa}<ArrowDown aria-hidden className="size-4 shrink-0 text-tinta-2" /></span>
             </button>}
           </Mapa>
-          <Leyenda limites={limites} hay={valores.size > 0} faltan={piezas.some((p) => p.grupo === undefined && !p.apagada)} v={v} />
+          <Leyenda limites={limites} hay={valores.size > 0} faltan={piezas.some((p) => p.grupo === undefined && !p.apagada)} v={vMapa} />
           {detalles.length > 1 && <div className="no-imprimir mt-4 max-w-md"><Opciones<Detalle> etiqueta="Ver el mapa por" valor={detalle} opciones={detalles} onCambio={(d) => { setPreferido(d); if (zona !== municipio) ir(municipio!); }} /></div>}
           {sinColor && <p className="mt-3 max-w-[60ch] text-[0.98rem] text-tinta-2">Aquí el precio de compra no se publica por barrios. {conCatastro(provincia!) && 'Toca una zona del mapa para abrir el de sus calles en el Catastro. '}<button type="button" className="enlace" onClick={() => cambiar({ operacion: 'alquiler' })}>Ver el alquiler por zonas</button></p>}
         </div>
@@ -319,9 +335,9 @@ function Explorador({ base, pedida }: { base: Base; pedida: string }) {
 
       {v.operacion === 'alquiler' && <div className="mt-6"><Nota>Son alquileres ya firmados, según las declaraciones de la renta de {base.alquileres.anios.at(-1)}. En los anuncios de hoy suelen pedir más.</Nota></div>}
 
-      {!cargando && <Vivienda a={a} zonas={zonas} provincia={provincia} compra={v.compra === 'protegida' ? 'protegida' : v.compra} alquiler={v.alquiler} porMetroCalle={rCalle?.media} />}
+      {!cargando && <Vivienda a={a} zonas={zonas} provincia={provincia} compra={v.compra} alquiler={v.alquiler} porMetroCalle={rCalle?.media} />}
       {!cargando && !(enCalle && zona === municipio) && <Evolucion a={a} zonas={zonas} v={v} />}
-      {!sinColor && <ListaZonas key={`${marco}${detalle}`} a={a} ids={listado} v={v} seleccion={zona} alElegir={alDetalle} titulo={titulos[nivel] ?? `${{ calles: 'Zonas', barrios: 'Barrios', distritos: 'Distritos' }[detalle]} de ${nombreDe(municipio ?? zona, buscador)}`} />}
+      {!sinColor && <ListaZonas key={`${marco}${detalle}`} a={a} ids={listado} v={vMapa} seleccion={zona} alElegir={alDetalle} titulo={titulos[nivel] ?? `${{ calles: 'Zonas', barrios: 'Barrios', distritos: 'Distritos' }[detalle]} de ${nombreDe(municipio ?? zona, buscador)}`} />}
       {!cargando && <Edificios municipio={municipio} nombre={municipio ? buscador.municipios[municipio] : ''} provincia={provincia ?? (deComunidad?.[0])} />}
       <Fuentes base={base} />
     </>

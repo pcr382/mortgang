@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Reparto } from '../components/graficos.tsx';
 import { Cabecera, Campo, Cifra, Nota, Opciones, Selector, Termino } from '../components/ui.tsx';
 import { condicionesTipicas } from '../datos/index.ts';
-import { useEstado } from '../estado.tsx';
+import { useEstado, useRecordado } from '../estado.tsx';
 import { hipotecaNueva } from '../lib/caso.ts';
 import { capacidad } from '../lib/capacidad.ts';
 import { euros, eurosCent, pct } from '../lib/formato.ts';
@@ -11,13 +11,13 @@ import { cuotaFrancesa } from '../lib/motor.ts';
 
 export function Capacidad() {
   const { caso, cambiar } = useEstado();
-  const [ingresos, setIngresos] = useState(2500);
-  const [deudas, setDeudas] = useState(0);
-  const [ahorro, setAhorro] = useState(60_000);
-  const [anios, setAnios] = useState(30);
-  const [tin, setTin] = useState(() => condicionesTipicas('fija').tin);
-  const [esfuerzo, setEsfuerzo] = useState(35);
-  const [ltv, setLtv] = useState(80);
+  const [ingresos, setIngresos] = useRecordado('capacidad-ingresos', 2500);
+  const [deudas, setDeudas] = useRecordado('capacidad-deudas', 0);
+  const [ahorro, setAhorro] = useRecordado('capacidad-ahorro', 60_000);
+  const [anios, setAnios] = useRecordado('capacidad-anios', 30);
+  const [tin, setTin] = useRecordado('capacidad-tin', () => condicionesTipicas('fija').tin);
+  const [esfuerzo, setEsfuerzo] = useRecordado('capacidad-esfuerzo', 35);
+  const [ltv, setLtv] = useRecordado('capacidad-ltv', 80);
   const c = comunidad(caso.comunidad);
 
   const r = useMemo(() => capacidad({ ingresos, deudas, ahorro, meses: anios * 12, tin, esfuerzo, ltv, comunidad: c, obraNueva: caso.obraNueva, tasacion: 350 }),
@@ -62,14 +62,14 @@ export function Capacidad() {
           </section>
           <Nota>
             {r.limite === 'ahorro'
-              ? <><strong>Te frena el ahorro.</strong> Por tus ingresos podrías pagar más cuota, pero hace falta más dinero para la entrada y los gastos. Mira si puedes usar las rebajas de impuestos de tu comunidad o un programa de avales para jóvenes.</>
+              ? <><strong>Te frena el ahorro.</strong> Por tus ingresos podrías pagar más cuota, pero hace falta más dinero para la entrada y los gastos. Mira en <a className="enlace" href="#/ayudas">Ayudas</a> si puedes pagar menos impuestos o pedir un aval, y cómo puede <a className="enlace" href="#/aprender/ayuda-familia">ayudarte la familia</a>.</>
               : <><strong>Te frenan los ingresos.</strong> Tienes ahorro de sobra para este precio. Alargar el plazo o quitarte otras deudas subiría el límite.</>}
           </Nota>
           <section className="panel p-5 sm:p-6">
             <h2>¿Aguantarías una subida?</h2>
             <p className="mt-2">Si tu hipoteca fuera variable y el interés subiera 2 puntos (del {pct(tin)} al {pct(tin + 2)}), la cuota pasaría a <strong>{eurosCent(cuotaPeor)}</strong>{ingresos > 0 && <>, el {Math.round(((cuotaPeor + deudas) / ingresos) * 100)} % de tus ingresos contando otras deudas</>}. Entre 2022 y 2023 el Euríbor subió más de 4 puntos.</p>
           </section>
-          <p className="text-[0.98rem] text-tinta-2">En {c.nombre}: {c.rebajas} Los cálculos usan el impuesto general, sin rebajas.</p>
+          <p className="text-[0.98rem] text-tinta-2">En {c.nombre}: {c.rebajas} Los cálculos usan el impuesto general, sin rebajas. <a className="enlace" href="#/ayudas">Ver todas las ayudas</a></p>
         </div>
       </div>
     </>

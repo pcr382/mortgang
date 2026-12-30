@@ -1,11 +1,13 @@
 import { ArrowDown } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Lineas } from '../components/graficos.tsx';
 import { Cabecera, Cifra, EnlaceExterno, Nota, Opciones, Selector, Termino } from '../components/ui.tsx';
-import { condiciones, enZona, PLURALES, ZONAS } from '../components/ofertas.tsx';
+import { condiciones, enZona, marcarEnSimulador, nombreOferta, PLURALES, ZONAS } from '../components/ofertas.tsx';
 import { bde, entidadesConOferta, euribor, euriborActual, ine, mercado, ofertas, type Entidad, type Oferta } from '../datos/index.ts';
+import { cargarEstadoFuentes, diasEntre, FUENTES, hoyLocal } from '../datos/vivos.ts';
+import { useCarga } from '../carga.ts';
 import { REVISION_LEGAL } from '../config.ts';
-import { useEstado } from '../estado.tsx';
+import { useEstado, useRecordado, useZona } from '../estado.tsx';
 import { aplicarOferta, tieneSinProductos } from '../lib/caso.ts';
 import { conSigno, euros, fechaLarga, mesLargo, numero, pct } from '../lib/formato.ts';
 import { COMUNIDADES, comunidad } from '../lib/impuestos.ts';
@@ -14,7 +16,7 @@ import type { TipoHipoteca } from '../lib/motor.ts';
 const RANGOS = [{ valor: '36', texto: '3 años' }, { valor: '120', texto: '10 años' }, { valor: '999', texto: 'Desde 1999' }] as const;
 
 function GraficaEuribor() {
-  const [rango, setRango] = useState<(typeof RANGOS)[number]['valor']>('120');
+  const [rango, setRango] = useRecordado<(typeof RANGOS)[number]['valor']>('datos-rango', '120');
   const serie = euribor.slice(-Number(rango));
   const anio = (i: number) => serie[i].mes.slice(0, 4);
   const enero = serie.flatMap((p, i) => (p.mes.endsWith('-01') ? [i] : []));
@@ -46,8 +48,11 @@ function rara(e: Entidad): boolean {
 }
 
 function Bancos({ zona, setZona }: { zona: string; setZona: (z: string) => void }) {
-  const [orden, setOrden] = useState<Orden>('fija');
-  const [ambito, setAmbito] = useState<'todos' | 'locales'>('todos');
+  const [orden, setOrden] = useRecordado<Orden>('datos-orden', 'fija');
+  const [ambito, setAmbito] = useRecordado<'todos' | 'locales'>('datos-ambito', 'todos');
+  /** Las que solo trabajan en unas pocas comunidades, entre ellas la elegida */
+  const locales = bde.entidades.filter((e) => e.ambito && !e.ambito.includes('ES') && (zona === 'todas' || e.ambito.includes(zona))).length;
+  const nacionales = bde.entidades.filter((e) => !e.ambito || e.ambito.includes('ES')).length;
   const lista = useMemo(() => {
     const enZona = bde.entidades.filter((e) => {
       const nacional = !e.ambito || e.ambito.includes('ES');
@@ -74,7 +79,8 @@ function Bancos({ zona, setZona }: { zona: string; setZona: (z: string) => void 
           <Selector etiqueta="Tu comunidad" valor={zona} opciones={ZONAS} onCambio={setZona} />
           <Opciones etiqueta="Entidades" valor={ambito} onCambio={setAmbito} opciones={[{ valor: 'todos', texto: 'Todas' }, { valor: 'locales', texto: 'Solo locales' }]} />
         </div>
-        <div className="mt-4 max-h-[34rem] overflow-auto">
+        <p role="status" className="mt-4 text-[0.98rem]">{zona === 'todas' ? `En la lista hay ${nacionales} entidades de toda España y ${locales} locales.` : `${locales ? `En ${comunidad(zona).nombre} hay ${locales} ${locales === 1 ? 'entidad local' : 'entidades locales'}, con su zona debajo del nombre.` : `En ${comunidad(zona).nombre} no hay entidades locales en esta lista.`} Las otras ${nacionales} trabajan en toda España y salen en todas las comunidades.`}</p>
+        <div className="mt-3 max-h-[34rem] overflow-auto">
           <table className="tabla">
             <thead className="sticky top-0 z-10 bg-papel"><tr><th>{cab('nombre', 'Entidad')}</th><th>Fija: interés</th><th>{cab('fija', 'Fija: TAE')}</th><th>Variable: E +</th><th>{cab('variable', 'Variable: TAE')}</th></tr></thead>
             <tbody>{lista.map((e) => (
@@ -123,12 +129,13 @@ function Comunidades({ zona }: { zona: string }) {
 }
 
 function Ofertas({ zona, setZona }: { zona: string; setZona: (z: string) => void }) {
-  const { cambiar, cambiarHipoteca, caso } = useEstado();
-  const [tipo, setTipo] = useState<TipoHipoteca>('fija');
+  const { cambiar, caso } = useEstado();
+  const [tipo, setTipo] = useRecordado<TipoHipoteca>('datos-tipo', 'fija');
   const f = ofertas.fuentes;
   // Las que empiezan en Euríbor desde el primer mes se ordenan por lo que pagarían hoy
   const clave = (o: Oferta) => o.tin || euriborActual.valor + o.dif;
   const lista = ofertas.ofertas.filter((o) => o.tipo === tipo && enZona(o, zona)).sort((a, b) => clave(a) - clave(b));
+  const propias = lista.filter((o) => o.zona).length;
   return (
     <section id="ofertas" className="scroll-mt-6">
       <h2>Ofertas publicadas</h2>
@@ -138,14 +145,15 @@ function Ofertas({ zona, setZona }: { zona: string; setZona: (z: string) => void
           <Selector etiqueta="Bancos que trabajan en" valor={zona} opciones={ZONAS} onCambio={setZona} />
           <Opciones oculta etiqueta="Tipo de hipoteca" valor={tipo} onCambio={setTipo} opciones={(['fija', 'mixta', 'variable'] as const).map((t) => ({ valor: t, texto: PLURALES[t] }))} />
         </div>
-        <div className="mt-4 max-h-[40rem] overflow-auto">
+        <p role="status" className="mt-4 text-[0.98rem]">{lista.length} ofertas{zona !== 'todas' && <> en {comunidad(zona).nombre}, {propias ? `${propias} de bancos que solo están en algunas comunidades` : 'todas de bancos que trabajan en toda España'}</>}.</p>
+        <div className="mt-3 max-h-[40rem] overflow-auto">
           <table className="tabla">
             <thead className="sticky top-0 z-10 bg-papel"><tr><th>Banco</th><th>Con todas las rebajas</th><th>Sin contratar nada</th><th>Comisión por amortizar</th><th>Apertura</th><th>Fuente</th></tr></thead>
             <tbody>{lista.map((o) => {
               const com = o.tipo === 'variable' ? o.comisionVariable : o.comision;
               return (
                 <tr key={o.id} className="[&_td]:align-top">
-                  <td className="min-w-44"><button type="button" className="text-left font-semibold underline decoration-linea-fuerte underline-offset-4" onClick={() => { cambiar({ nombre: `${o.banco} ${o.tipo}` }); cambiarHipoteca(aplicarOferta(caso.hipoteca, o)); location.hash = '#/simulador'; }}>{o.banco}</button>
+                  <td className="min-w-44"><button type="button" className="text-left font-semibold underline decoration-linea-fuerte underline-offset-4" onClick={() => { cambiar({ nombre: nombreOferta(o), hipoteca: aplicarOferta(caso.hipoteca, o) }); marcarEnSimulador(o); location.hash = '#/simulador'; }}>{o.banco}</button>
                     {(o.nota || o.ingresos || o.minimo) && <span className="block text-[0.88rem] leading-tight text-tinta-2 sm:text-justify sm:hyphens-auto">{[o.ingresos && `Ingresos desde ${euros(o.ingresos)} al mes.`, o.minimo && `Préstamo desde ${euros(o.minimo)}.`, o.nota].filter(Boolean).join(' ')}</span>}</td>
                   <td className="min-w-32 font-semibold">{condiciones(o)}</td>
                   <td className="min-w-32">{!o.productos ? 'Igual: no pide nada' : tieneSinProductos(o) ? condiciones(o, true) : '—'}</td>
@@ -164,13 +172,43 @@ function Ofertas({ zona, setZona }: { zona: string; setZona: (z: string) => void
   );
 }
 
+/** Cuándo se miró cada fuente por última vez: así se ve que las actualizaciones automáticas funcionan. */
+function Actualizaciones() {
+  const { datos, error } = useCarga('estado', cargarEstadoFuentes);
+  const dias = datos && diasEntre(datos.mirado, hoyLocal());
+  const fecha = (f?: string) => (f ? fechaLarga(f) : '—');
+  return (
+    <section id="actualizaciones" className="scroll-mt-6">
+      <h2>Cuándo se comprobó</h2>
+      <p className="mt-2 max-w-[68ch] text-tinta-2">Dos veces al día, un programa pregunta a cada fuente si hay algo nuevo. Si lo hay, lo revisa y lo publica aquí. Si una fuente falla o da cifras raras, se queda el dato anterior.</p>
+      {error && <div className="mt-4"><Nota>No se ha podido cargar la fecha de la última comprobación. Quizá no tengas conexión.</Nota></div>}
+      {datos && (
+        <div className="panel mt-4 p-4 sm:p-6">
+          <p role="status">Última comprobación: <strong>{fechaLarga(datos.mirado)}</strong>.</p>
+          {dias! > 4 && <div className="mt-3"><Nota tipo="aviso">Hace {dias} días que no se comprueba. Los datos pueden no ser los últimos: mira la fuente oficial.</Nota></div>}
+          <div className="mt-3 overflow-x-auto">
+            <table className="tabla">
+              <thead><tr><th>Fuente</th><th>Publica</th><th>Comprobada</th><th>Últimos datos nuevos</th></tr></thead>
+              <tbody>{FUENTES.map((f) => { const e = datos.fuentes[f.clave]; return (
+                <tr key={f.clave}>
+                  <td className="min-w-52"><EnlaceExterno href={f.url}>{f.nombre}</EnlaceExterno><span className="block text-left text-[0.88rem] leading-tight text-tinta-2">{f.que}</span></td>
+                  <td>{f.cada}</td><td>{fecha(e?.mirada)}{e?.fallo && <span className="block text-[0.88rem] leading-tight text-tinta-2">Hoy no responde</span>}</td><td>{fecha(e?.cambio)}</td>
+                </tr>); })}</tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-[0.95rem] text-tinta-2">Las ofertas de los bancos y las cifras de los impuestos no se publican en un formato que se pueda leer solo: se revisan a mano (ofertas, el {fechaLarga(ofertas.revisado)}; impuestos, el {fechaLarga(REVISION_LEGAL)}).</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function Datos() {
-  const { caso } = useEstado();
-  const [zona, setZona] = useState(caso.comunidad);
+  const [zona, setZona] = useZona();
   const n = ine.nacional;
   return (
     <>
-      <Cabecera titulo="Cómo están las hipotecas">Datos del Banco Central Europeo, el INE y el Banco de España. Se actualizan solos cuando estos organismos publican. El precio de las casas está en <a className="enlace" href="#/mercado">Mercado</a>.</Cabecera>
+      <Cabecera titulo="Cómo están las hipotecas">Datos del Banco Central Europeo, el INE y el Banco de España. Se actualizan solos: <a className="enlace" href="#/datos/actualizaciones">mira cuándo se comprobaron</a>. El precio de las casas está en <a className="enlace" href="#/mercado">Mercado</a>.</Cabecera>
       <section aria-label="Resumen" className="panel grid gap-x-8 gap-y-6 p-5 sm:grid-cols-2 sm:p-7 lg:grid-cols-4">
         <Cifra etiqueta="Tipo fijo medio al firmar" valor={pct(n.tipoFijo)} nota={`INE, ${mesLargo(n.mes)}`} />
         <Cifra etiqueta="Tipo variable medio al firmar" valor={pct(n.tipoVariable)} nota={`INE, ${mesLargo(n.mes)}`} />
@@ -182,7 +220,7 @@ export function Datos() {
         <Bancos zona={zona} setZona={setZona} />
         <Comunidades zona={zona} />
         <Ofertas zona={zona} setZona={setZona} />
-        <p className="text-[0.95rem] text-tinta-2">Última actualización: Euríbor, {fechaLarga(mercado.actualizado)}; INE, {fechaLarga(ine.actualizado)}; bancos, {bde.periodo}.</p>
+        <Actualizaciones />
       </div>
     </>
   );

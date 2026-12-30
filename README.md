@@ -6,12 +6,13 @@ Web educativa para aprender, simular y comparar hipotecas en España, y para ver
 
 ## Qué hace
 
-- **Aprender:** guía desde cero, con diagramas, ejemplos que se tocan y un glosario.
+- **Aprender:** guía desde cero, con diagramas, ejemplos que se tocan y un glosario. Incluye la lista de papeles para el banco, que se marca y se imprime, y cómo ayudarse con la familia: donación, préstamo y las demás opciones, con una calculadora.
 - **Simular:** fija, variable o mixta, con Euríbor constante, cambiante o repitiendo la historia real; amortizaciones puntuales, mensuales o anuales; carencia; comisiones; productos del banco con nombre propio, coste anual y pago único. También comprueba si cuadran la cuota y la TAE de una oferta en firme.
 - **Comparar:** fija, mixta y variable, o tus simulaciones guardadas, según lo que haga el Euríbor.
 - **Estrategias:** acabar en X años, amortizar o guardar, cuándo amortizar, qué oferta sale mejor y si compensa cambiar de hipoteca.
 - **Mercado:** precio oficial de compra y de alquiler en un mapa: por comunidades, provincias, municipios, barrios y, en el alquiler, hasta unas pocas calles. Separa obra nueva, segunda mano y vivienda protegida.
 - **Este piso:** la ficha de una vivienda concreta. Con la dirección se rellenan los metros, la planta y el año (Catastro) y, en Madrid, el certificado energético. Dice si es cara para su zona, cuánto se paga al mes con comunidad, IBI y seguro, y permite comparar hasta seis.
+- **Ayudas:** avales, dinero, rebajas de impuestos y deducciones del Estado y de cada comunidad, con sus condiciones. Con la edad, el precio y cuatro casillas dice cuáles pueden encajar y por qué no las demás. Las convocatorias, también las de ayuntamientos, se actualizan solas.
 - **¿Cuánto puedo pagar?:** precio máximo según ingresos, ahorros y comunidad.
 - **Datos de hoy:** Euríbor, hipotecas por banco y por comunidad.
 - **Soporte:** quién la hace, cómo escribirle, cómo instalarla y dudas frecuentes.
@@ -56,17 +57,25 @@ py -3 scripts/contraste/contraste.py
 | `public/vivienda/energia` | Comunidad de Madrid: letra energética de cada vivienda (CC BY 4.0) | Solo, cada mes |
 | `public/vivienda/ciudades.json` | INE 2021: ascensor, garaje y edad de los edificios | A mano, con `scripts/ciudades.mjs`, tras el próximo censo |
 | `public/vivienda/mapa` y `buscador.json` | INE: límites de municipios, barrios y secciones | **A mano**, con `scripts/mapas.mjs`, si el INE los cambia |
+| `public/ayudas/convocatorias.json` | Base de Datos Nacional de Subvenciones: ayudas para comprar | Solo, dos veces al día |
+| `public/ayudas/normas.json` | BOE: última reforma de la ley de impuestos de cada comunidad | Solo, dos veces al día |
+| `public/estado.json` | Cuándo se miró cada fuente | Solo, cada día |
 | `src/datos/ofertas.json` | Webs de los bancos y, si no publican el dato, comparadores | **A mano** |
 | `src/datos/entidades-info.ts` | Nombre y zona de cada banco (orientativa) | A mano, si aparece alguno nuevo |
 | `src/lib/impuestos.ts` | ITP, IVA y AJD por comunidad | **A mano**, al menos cada enero |
+| `src/datos/ayudas.ts` | Programas, rebajas y deducciones por comunidad | **A mano**, cada enero y cuando la web avise |
+| `src/lib/donaciones.ts` | Impuesto de donaciones de padres a hijos | **A mano**, al menos cada enero |
+| `src/datos/papeles.ts` | Papeles para el banco y dónde se piden | A mano, si cambia algún enlace |
 
-GitHub ejecuta `actualizar-datos.yml` cada mañana. Antes de guardar, valida lo que recibe y pasa las pruebas; si una fuente falla o da algo raro, se queda el dato anterior y aparece un aviso en la pestaña **Actions**.
+GitHub ejecuta `actualizar-datos.yml` dos veces al día. Antes de guardar, valida lo que recibe y pasa las pruebas; si una fuente falla o da algo raro, se queda el dato anterior y aparece un aviso en la pestaña **Actions**.
 
 El dibujo de las calles y el buscador de direcciones se piden en el momento al Instituto Geográfico Nacional (CartoCiudad, CC BY 4.0). El año, los metros y la planta de cada vivienda se piden también en el momento al Catastro. El precio de compra calle a calle solo lo enseñan el Catastro y el Notariado, que no permiten reutilizarlo: la web enlaza a sus páginas.
 
 Ni el Banco de España ni el Ministerio ofrecen una API para estos datos: el programa sigue los mismos pasos que sus webs públicas y descarga sus Excel. Si cambian las webs, habrá que ajustar `scripts/lib/bde.mjs`, `ministerio.mjs` o `serpavi.mjs`.
 
 Al revisar las ofertas, cambia también `revisado` y las fechas de `fuentes` en `ofertas.json`. Al revisar los impuestos, cambia `REVISION_LEGAL` en `src/config.ts`.
+
+En `ayudas.ts`, cada comunidad lleva en `revisada` la fecha de la última ley que se leyó. Si el BOE anota una reforma posterior, la página de Ayudas avisa sola de que esas cifras pueden haber cambiado: hay que leer la ley, corregir lo que toque y poner la fecha nueva. Cantabria, Cataluña, Navarra y el País Vasco no están en esa parte del BOE: se miran en su boletín cada enero.
 
 ## Publicación
 

@@ -1,7 +1,7 @@
 // Comprobaciones antes de publicar un dato nuevo. Si algo no cuadra, lanza un error
 // y se conserva el fichero anterior.
 
-function exigir(condicion, mensaje) {
+export function exigir(condicion, mensaje) {
   if (!condicion) throw new Error(`dato sospechoso: ${mensaje}`);
 }
 
@@ -38,4 +38,26 @@ export function validarEntidades(d, previo) {
   exigir(d.entidades.length >= 40, `solo ${d.entidades.length} entidades`);
   exigir(d.entidades.some((e) => e.codigo === '0049') && d.entidades.some((e) => e.codigo === '2100'), 'faltan los bancos grandes');
   if (previo?.periodo) exigir(d.periodo >= previo.periodo, 'el dato nuevo es más antiguo');
+}
+
+const FECHA = /^20\d\d-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/;
+
+/** Convocatorias de la BDNS: solo sirven con su número, su título y su fecha. */
+export function validarConvocatorias(lista, previas) {
+  exigir(lista.length >= 8, `solo ${lista.length} convocatorias`);
+  if (previas?.length) exigir(lista.length >= previas.length * 0.4, `han pasado de ${previas.length} convocatorias a ${lista.length}`);
+  for (const c of lista) {
+    exigir(/^\d{5,8}$/.test(c.id) && c.titulo.length > 15 && c.quien.length > 1, `convocatoria incompleta: ${c.id}`);
+    exigir(FECHA.test(c.publicada) && [c.desde, c.hasta].every((f) => !f || FECHA.test(f)), `fechas de la convocatoria ${c.id}`);
+    // El navegador lo pinta como texto, pero así tampoco entra nada raro
+    exigir(!/[<>]|https?:/i.test(c.titulo + c.quien + (c.plazo ?? '')), `texto raro en la convocatoria ${c.id}`);
+  }
+}
+
+export function validarNormas(normas, previas) {
+  exigir(Object.keys(normas).length >= 16, 'faltan normas');
+  for (const [c, n] of Object.entries(normas)) {
+    exigir(FECHA.test(n.cambio), `fecha de la norma de ${c}`);
+    if (previas?.[c]?.id === n.id) exigir(n.cambio >= previas[c].cambio, `la norma de ${c} ha vuelto atrás`);
+  }
 }

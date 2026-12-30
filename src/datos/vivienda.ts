@@ -1,26 +1,11 @@
 // Carga los ficheros de «Mercado» (public/vivienda) cuando hacen falta: son 17 MB en total,
 // y cada persona solo necesita los de su provincia.
+import { pedirFichero } from '../carga.ts';
 import { energiaDe, type Energia, type FicheroEnergia } from '../lib/energia.ts';
 import { descifrar, type Mapa, type MapaCompacto } from '../lib/mapa.ts';
 import type { Almacen, Buscador, CompraProvincia, Espana, FilaAlquiler, Resumen } from '../lib/vivienda.ts';
 
-const pedidos = new Map<string, Promise<unknown>>();
-
-/** Pide un fichero una sola vez; si falla, la próxima vez lo vuelve a intentar. */
-function pedir<T>(fichero: string, preparar: (x: never) => unknown = (x) => x): Promise<T> {
-  let p = pedidos.get(fichero);
-  if (!p) {
-    p = fetch(`/vivienda/${fichero}.json`).then(async (r) => {
-      // Un fichero que no existe puede devolver la página de inicio
-      if (!r.ok || !r.headers.get('content-type')?.includes('json')) throw new Error(`No se ha podido cargar ${fichero}`);
-      return preparar(await r.json() as never);
-    });
-    p.catch(() => pedidos.delete(fichero));
-    pedidos.set(fichero, p);
-  }
-  return p as Promise<T>;
-}
-
+const pedir = <T>(fichero: string, preparar?: (x: never) => unknown) => pedirFichero<T>(`vivienda/${fichero}`, preparar);
 const mapa = (f: string) => pedir<Mapa>(`mapa/${f}`, (x: MapaCompacto) => descifrar(x));
 type Zonas = { zonas: Record<string, FilaAlquiler> };
 

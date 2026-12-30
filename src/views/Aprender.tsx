@@ -1,12 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import {
-  AvisoOtras, DemoFrances, DemoHistoria, DiagramaAmortizar, DiagramaApuros, DiagramaDecision, DiagramaFirma, DiagramaGastos, DiagramaPlazo,
+  AvisoOtras, DemoFrances, DemoHistoria, DiagramaAmortizar, DiagramaApuros, DiagramaDecision, DiagramaFamilia, DiagramaFirma, DiagramaGastos, DiagramaPlazo,
   DiagramaPrestamo, DiagramaProductos, DiagramaRapido, DiagramaRelacion, DiagramaRevision, DiagramaSistemas, DiagramaTae, DiagramaTipos,
 } from '../components/diagramas.tsx';
+import { CalculadoraFamilia, TablaDonaciones } from '../components/Familia.tsx';
+import { ListaPapeles } from '../components/Papeles.tsx';
 import { Cabecera, Desplegable, EnlaceExterno, Nota, Termino } from '../components/ui.tsx';
 import { euriborActual } from '../datos/index.ts';
 import { GLOSARIO } from '../datos/glosario.ts';
-import { mesLargo, pct } from '../lib/formato.ts';
+import { donacionLejana } from '../lib/donaciones.ts';
+import { euros, mesLargo, pct } from '../lib/formato.ts';
 
 const CAPITULOS: { id: string; titulo: string; texto: () => ReactNode }[] = [
   {
@@ -104,8 +107,8 @@ const CAPITULOS: { id: string; titulo: string; texto: () => ReactNode }[] = [
           <li><strong>Que tus deudas no pasen del 30-35 % de tus ingresos</strong> netos, contando la hipoteca. Es el <Termino id="esfuerzo">ratio de endeudamiento</Termino>.</li>
         </ul>
         <DiagramaPrestamo />
-        <p>También miran si tu trabajo es estable, tu edad al terminar de pagar y tus deudas en la <Termino id="cirbe">CIRBE</Termino>. Para ir con ventaja: quita préstamos pequeños antes de pedirla y ten a mano nóminas, declaración de la renta, vida laboral y movimientos del banco.</p>
-        <p>¿No llegas a la entrada? Hasta finales de 2027 hay <strong>avales públicos del ICO</strong> para la primera vivienda de jóvenes de hasta 35 años y familias con menores a cargo: avalan hasta el 20 % del préstamo (el 25 % en algunos casos) y así el banco puede prestarte más. Tienen límites de ingresos y patrimonio, y muchas comunidades ofrecen los suyos. Ojo: la deuda y la cuota también serán mayores.</p>
+        <p>También miran si tu trabajo es estable, tu edad al terminar de pagar y tus deudas en la <Termino id="cirbe">CIRBE</Termino>. Para ir con ventaja: quita préstamos pequeños antes de pedirla y ten a mano <a className="enlace" href="#/aprender/papeles">los papeles que te van a pedir</a>.</p>
+        <p>¿No llegas a la entrada? Hasta finales de 2027 hay <strong>avales públicos del ICO</strong> para la primera vivienda de jóvenes de hasta 35 años y familias con menores a cargo: avalan hasta el 20 % del préstamo (el 25 % en algunos casos) y así el banco puede prestarte más. Tienen límites de ingresos y patrimonio, y muchas comunidades ofrecen los suyos: mira cuáles en <a className="enlace" href="#/ayudas">Ayudas</a>. Ojo: la deuda y la cuota también serán mayores.</p>
         <p>Calcula tu límite en <a className="enlace" href="#/capacidad">¿Cuánto puedo pagar?</a></p>
       </>
     ),
@@ -128,6 +131,91 @@ const CAPITULOS: { id: string; titulo: string; texto: () => ReactNode }[] = [
           </table>
         </div>
         <p>No te creas lo de «el banco lo paga todo»: paga lo de la hipoteca, no lo de la compraventa, que es lo gordo.</p>
+      </>
+    ),
+  },
+  {
+    id: 'papeles', titulo: 'Papeles para ir al banco', texto: () => (
+      <>
+        <p>Con los papeles listos el banco te contesta antes y te toma más en serio. Escanéalos en PDF una sola vez y manda los mismos a tres bancos o más: así comparas ofertas hechas con los mismos datos.</p>
+        <p>Marca los que ya tengas. Se quedan guardados en este dispositivo, y ninguno sale de él: aquí no se sube nada.</p>
+        <ListaPapeles />
+        <h3>En la primera visita</h3>
+        <ul>
+          <li><strong>Pide la oferta con y sin productos.</strong> El interés «desde» es con la nómina, los seguros y lo demás.</li>
+          <li><strong>Pregunta por lo que no se ve:</strong> comisión de apertura, comisión por amortizar y qué pasa si dejas de cumplir una condición.</li>
+          <li><strong>Di el plazo que quieres tú.</strong> Si no, te calcularán la cuota al plazo más largo.</li>
+          <li><strong>No firmes ni contrates nada ese día.</strong> Pedir presupuesto es gratis y no te obliga.</li>
+        </ul>
+        <div className="mt-5 max-w-[68ch]"><Nota tipo="aviso">Manda los papeles solo por la web del banco o en la oficina. Nadie necesita tus claves ni un código que te llegue al móvil para darte una hipoteca.</Nota></div>
+        <p>¿Tienes ya una oferta? Compruébala en el <a className="enlace" href="#/simulador">simulador</a>.</p>
+      </>
+    ),
+  },
+  {
+    id: 'ayuda-familia', titulo: 'Donaciones y préstamos entre familiares', texto: () => (
+      <>
+        <p>Es lo más habitual para juntar la entrada. Se puede hacer bien, pagando muy poco, o mal, y que años después Hacienda reclame. La diferencia está en los papeles y en hacerlos a tiempo.</p>
+        <DiagramaFamilia />
+        <CalculadoraFamilia />
+
+        <h3>Donación: te lo dan y no se devuelve</h3>
+        <p>El impuesto lo paga <strong>quien recibe</strong> el dinero, en la comunidad donde vive. Quien lo da no paga nada por dar dinero. De padres a hijos, casi todas las comunidades perdonan el 99 % del impuesto o más.</p>
+        <p>De ahí sale lo de «pagar el 1 %». Pero no es el 1 % de lo que te dan: <strong>es el 1 % del impuesto</strong>. Por 50.000 € el impuesto sin rebajas sería de unos 4.900 €. Con la rebaja del 99 % se quedan en unos 49 €.</p>
+        <p>Cómo se hace:</p>
+        <ol>
+          <li><strong>Antes de comprar.</strong> Si el dinero llega después de firmar la casa, las reducciones por primera vivienda ya no suelen valer.</li>
+          <li><strong>Escritura en una notaría</strong> que diga quién da, cuánto, de dónde sale ese dinero y que es para comprar tu vivienda habitual. Cuesta más cuanto más se dona; pide precio antes. Algunas comunidades aceptan un contrato privado.</li>
+          <li><strong>Transferencia</strong> de su cuenta a la tuya, nunca en efectivo.</li>
+          <li><strong>Impuesto de donaciones, modelo 651</strong>, en 30 días hábiles o en un mes, según la comunidad. En Navarra son dos meses. Se presenta aunque salga cero.</li>
+          <li><strong>Compra dentro del plazo</strong>, normalmente de seis meses a un año, y guarda todos los papeles.</li>
+        </ol>
+        <p>Si se pasa el plazo, muchas comunidades quitan la rebaja y hay que pagar el impuesto entero. Lo que paga un hijo en cada sitio:</p>
+        <TablaDonaciones />
+        <p>«Sin cumplir» es lo que se paga sin escritura, fuera de plazo o sin los requisitos de esa comunidad.</p>
+
+        <h3>Préstamo al 0 %: te lo dejan y lo devuelves</h3>
+        <p>Es legal prestar dinero a la familia sin cobrar intereses. No se paga ningún impuesto, pero hay que poder demostrar que es un préstamo y no un regalo disfrazado:</p>
+        <ol>
+          <li><strong>Contrato por escrito</strong> con quién presta, cuánto, en cuántos años, la cuota de cada mes y que es <strong>sin intereses</strong>. Si no lo dice, Hacienda puede suponer que tus padres cobran el interés legal del dinero (el 3,25 %) y hacerles pagar por él.</li>
+          <li><strong>Transferencia</strong> con un concepto claro, como «préstamo según contrato».</li>
+          <li><strong>Modelo 600</strong> en tu comunidad, marcado como exento. Sale cero, pero deja constancia de la fecha. El plazo es de unos 30 días.</li>
+          <li><strong>Devuélvelo de verdad</strong>, con una transferencia cada mes. Es lo primero que mira Hacienda.</li>
+        </ol>
+        <p>El plazo y la cuota tienen que ser creíbles. Un préstamo a 40 años de alguien de 80, o que nunca se devuelve, acaba tratado como una donación sin declarar. Y si un día te perdonan lo que falta, eso es una donación y hay que declararla entonces.</p>
+        <p>Hay modelos de contrato y ejemplos en la <EnlaceExterno href="https://www.aragon.es/documents/d/guest/prestamo_entre_particulares">guía del Gobierno de Aragón</EnlaceExterno>, y la <EnlaceExterno href="https://atc.gencat.cat/es/que-cal-fer/prestec-particulars/">Agencia Tributaria de Cataluña</EnlaceExterno> explica cómo se declara.</p>
+
+        <h3>Cuándo conviene cada una</h3>
+        <dl className="mt-4 max-w-[68ch] space-y-4 [&_dd]:mt-0.5 [&_dt]:font-semibold">
+          <div><dt>Tus padres pueden dártelo y en tu comunidad no se paga casi nada</dt><dd><strong>Donación.</strong> Cuesta poco más que la notaría, no hay nada que devolver y el banco lo ve como ahorro tuyo.</dd></div>
+          <div><dt>Van a necesitar ese dinero</dt><dd><strong>Préstamo.</strong> No des por hecho que una donación se puede deshacer: es definitiva.</dd></div>
+          <div><dt>Vives en Ceuta o Melilla, o es mucho dinero en Cataluña, Galicia o Euskadi</dt><dd><strong>Haz las cuentas.</strong> Ahí la donación sí cuesta: el préstamo, o donar una parte y prestar el resto, puede salir mejor.</dd></div>
+          <div><dt>Te ayuda un hermano, un tío o un amigo</dt><dd><strong>Casi siempre, préstamo.</strong> Las rebajas son para padres, hijos y nietos. Con la ley estatal, por 50.000 € un hermano paga unos {euros(Math.round(donacionLejana(50_000, 'hermano') / 100) * 100)} y un amigo unos {euros(Math.round(donacionLejana(50_000, 'amigo') / 100) * 100)}. Hay excepciones para hermanos en Madrid y Murcia.</dd></div>
+          <div><dt>Vas justo con la cuota de la hipoteca</dt><dd><strong>Donación.</strong> El préstamo familiar suma a tus deudas y el banco te dejará menos. No se lo ocultes: verá el ingreso en tu cuenta y preguntará.</dd></div>
+          <div><dt>Tienes hermanos y no queréis líos</dt><dd><strong>Préstamo, o una donación bien explicada.</strong> Lo donado suele contar como un adelanto de tu parte de la herencia. La escritura puede decir si cuenta o no.</dd></div>
+          <div><dt>Ya has comprado la casa</dt><dd><strong>Cualquiera de las dos.</strong> Pierdes la reducción por primera vivienda, pero la rebaja general para hijos se mantiene donde existe.</dd></div>
+        </dl>
+
+        <h3>Otras formas de ayudar</h3>
+        <dl className="mt-4 max-w-[68ch] space-y-4 [&_dd]:mt-0.5 [&_dt]:font-semibold">
+          <div><dt>Una parte donada y otra prestada</dt><dd>Donan hasta donde tu comunidad casi no cobra y prestan el resto. Son dos papeles distintos y dos transferencias.</dd></div>
+          <div><dt>Préstamo con intereses</dt><dd>Se puede, pero tus padres pagan en su renta por lo que cobran (desde el 19 %) y tú no te lo deduces. Solo tiene sentido si quieren ganar algo.</dd></div>
+          <div><dt>Avalarte</dt><dd>No se paga ningún impuesto. Pero un <Termino id="aval">aval</Termino> responde con todo lo que tienen, también su casa y su pensión. Pide que sea por una cantidad concreta y que se acabe cuando debas menos del 80 %.</dd></div>
+          <div><dt>Poner su casa como garantía</dt><dd>Se hipotecan las dos casas y el banco puede prestarte más. Si no pagas, pueden perder la suya. Pacta en la escritura cuándo queda libre.</dd></div>
+          <div><dt>Comprar a medias</dt><dd>Cada uno es dueño de lo que paga. Tu parte puede tener las rebajas de vivienda habitual; la de ellos, no. Cuando te pasen su mitad habrá que pagar impuestos otra vez.</dd></div>
+          <div><dt>Darte una casa en vez de dinero</dt><dd>Suele salir más caro. Además del impuesto de donaciones hay plusvalía municipal, y tus padres pueden pagar en su renta por lo que ha subido la casa desde que la compraron, aunque no cobren nada.</dd></div>
+          <div><dt>Adelantar la herencia</dt><dd>En Galicia, Baleares, Cataluña, Aragón, Navarra y Euskadi existe el pacto sucesorio: recibes en vida y pagas como herencia, que suele ser menos. Se firma en notaría y conviene pedir consejo antes.</dd></div>
+        </dl>
+
+        <h3>Errores que salen caros</h3>
+        <ul>
+          <li><strong>Creer que las cantidades pequeñas no se declaran.</strong> La ley no tiene un mínimo libre, aunque luego salga cero.</li>
+          <li><strong>Trocear una donación.</strong> Lo que te da la misma persona en tres años se suma.</li>
+          <li><strong>Mandar el dinero a la cuenta de los dos.</strong> La mitad de tu pareja no tiene las rebajas de los hijos y paga mucho más. Que vaya solo a tu cuenta y que la escritura de la casa diga cuánto pone cada uno.</li>
+          <li><strong>Que paguen ellos directamente</strong> la entrada o los gastos. También es una donación, y sin papeles.</li>
+          <li><strong>No decir nada.</strong> Si Hacienda lo encuentra, se paga el impuesto sin rebajas, intereses y una multa desde el 50 %. Si te adelantas tú, solo un recargo pequeño que crece cada mes.</li>
+        </ul>
+        <p>Cada caso tiene sus detalles y las normas cambian de una comunidad a otra. Antes de mover el dinero, pregunta en una notaría: que te aconsejen antes de firmar no cuesta nada. Y mira qué <a className="enlace" href="#/ayudas">ayudas públicas</a> puedes sumar.</p>
       </>
     ),
   },
@@ -272,7 +360,7 @@ function Glosario() {
 export function Aprender() {
   return (
     <>
-      <Cabecera titulo="Hipotecas desde cero">Léela entera en unos 20 minutos o ve a lo que te interese. Los ejemplos se pueden tocar.</Cabecera>
+      <Cabecera titulo="Hipotecas desde cero">Léela entera en una media hora o ve a lo que te interese. Los ejemplos se pueden tocar.</Cabecera>
       <div className="grid gap-10 lg:grid-cols-[15rem_1fr]">
         <nav aria-label="Capítulos" className="no-imprimir self-start lg:sticky lg:top-6">
           <ol className="columns-2 gap-6 text-[0.98rem] leading-snug max-sm:columns-1 lg:columns-1">

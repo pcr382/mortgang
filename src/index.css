@@ -145,6 +145,9 @@ dialog::backdrop { background: rgb(8 20 16 / 0.5); }
   body { font-size: 0.95rem; }
   h1 { font-size: 2rem; }
   h2, h3 { break-after: avoid; }
+  /* «Imprimir la lista» saca solo la lista de papeles */
+  [data-imprimir='papeles'] main :is(header, section:not(#papeles)) { display: none; }
+  #papeles li { break-inside: avoid; }
   tr, section:has(.grafico) { break-inside: avoid; }
   /* Las gráficas se dibujan al ancho de la pantalla: aquí se ajustan al del papel */
   .caja-grafico { height: auto !important; }

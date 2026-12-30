@@ -1,10 +1,10 @@
 // Estrategia 5: ya tengo hipoteca, ¿me compensa cambiarla?
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo } from 'react';
 import { Lineas, marcas } from '../components/graficos.tsx';
 import { SelectorOferta } from '../components/ofertas.tsx';
 import { Campo, Casilla, Cifra, Nota, Opciones, Termino } from '../components/ui.tsx';
 import { condicionesTipicas } from '../datos/index.ts';
-import { useEstado } from '../estado.tsx';
+import { useEstado, useRecordado } from '../estado.tsx';
 import { aplicarOferta, cambiarTipo, crearCamino, hipotecaNueva, redondearTipo } from '../lib/caso.ts';
 import { valorarCambio } from '../lib/estrategias.ts';
 import { duracion, euros, eurosCent, eurosEje } from '../lib/formato.ts';
@@ -24,18 +24,18 @@ const conCoste = (h: Hipoteca, costeAnual: number, pagoUnico = 0): Hipoteca => (
 
 export function Cambiar() {
   const { caso, cambiar, cambiarHipoteca } = useEstado();
-  const [deuda, setDeuda] = useState(150_000);
-  const [quedan, setQuedan] = useState(22);
-  const [actual, setActual] = useState<Hipoteca>(() => ({ ...hipotecaNueva('variable'), mesesIniciales: 0, diferencial: 1, tin: 4 }));
-  const [costeActual, setCosteActual] = useState(400);
-  const [nueva, setNueva] = useState<Hipoteca>(() => ({ ...hipotecaNueva('fija') }));
-  const [costeNuevo, setCosteNuevo] = useState(400);
-  const [pagoUnico, setPagoUnico] = useState(0);
-  const [otroPlazo, setOtroPlazo] = useState(false);
-  const [aniosNueva, setAniosNueva] = useState(22);
-  const [via, setVia] = useState<Via>('subrogacion');
-  const [gastos, setGastos] = useState(VIAS.subrogacion.gastos);
-  const [comision, setComision] = useState(0);
+  const [deuda, setDeuda] = useRecordado('cambiar-deuda', 150_000);
+  const [quedan, setQuedan] = useRecordado('cambiar-quedan', 22);
+  const [actual, setActual] = useRecordado<Hipoteca>('cambiar-actual', () => ({ ...hipotecaNueva('variable'), mesesIniciales: 0, diferencial: 1, tin: 4 }));
+  const [costeActual, setCosteActual] = useRecordado('cambiar-seguros', 400);
+  const [nueva, setNueva] = useRecordado<Hipoteca>('cambiar-nueva', () => hipotecaNueva('fija'));
+  const [costeNuevo, setCosteNuevo] = useRecordado('cambiar-seguros-nueva', 400);
+  const [pagoUnico, setPagoUnico] = useRecordado('cambiar-pago-unico', 0);
+  const [otroPlazo, setOtroPlazo] = useRecordado('cambiar-otro-plazo', false);
+  const [aniosNueva, setAniosNueva] = useRecordado('cambiar-anios', 22);
+  const [via, setVia] = useRecordado<Via>('cambiar-via', 'subrogacion', (v) => v in VIAS);
+  const [gastos, setGastos] = useRecordado('cambiar-gastos', VIAS.subrogacion.gastos);
+  const [comision, setComision] = useRecordado('cambiar-comision', 0);
 
   const camino = useMemo(() => crearCamino(caso.escenario), [caso.escenario]);
   const entrada = useDeferredValue(useMemo(() => ({
@@ -73,7 +73,7 @@ export function Cambiar() {
         </div>
         <div>
           <h2 className="text-[1.25rem]">La que te ofrecen</h2>
-          <SelectorOferta etiqueta="Carga una oferta publicada" zona={caso.comunidad} onElegir={(o) => setNueva(aplicarOferta({ ...nueva, capital: deuda }, o))} ayuda="O escribe tú las condiciones." />
+          <SelectorOferta clave="cambiar" h={{ ...nueva, capital: deuda, meses: entrada.nueva.meses }} etiqueta="Carga una oferta publicada" zona={caso.comunidad} onElegir={(o) => { const antes = nueva; setNueva(aplicarOferta({ ...nueva, capital: deuda }, o)); return () => setNueva(antes); }} ayuda="O escribe tú las condiciones." />
           <Opciones<TipoHipoteca> etiqueta="Tipo" valor={nueva.tipo} onCambio={(t) => setNueva(cambiarTipo(nueva, t))} opciones={[{ valor: 'fija', texto: 'Fija' }, { valor: 'mixta', texto: 'Mixta' }, { valor: 'variable', texto: 'Variable' }]} />
           {(nueva.tipo !== 'variable' || nueva.mesesIniciales > 0) && <Campo etiqueta={nueva.tipo === 'fija' ? 'Interés' : 'Interés de la primera etapa'} valor={nueva.tin} min={0} max={25} unidad="%" onCambio={(v) => setNueva({ ...nueva, tin: redondearTipo(v) })} />}
           {nueva.tipo !== 'fija' && (

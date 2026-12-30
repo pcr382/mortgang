@@ -1,8 +1,9 @@
 import { ArrowRight } from 'lucide-react';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo } from 'react';
 import { Columnas } from '../components/graficos.tsx';
 import { Campo, PieCifra, Termino } from '../components/ui.tsx';
 import { condicionesTipicas, euriborActual, ine, mercado } from '../datos/index.ts';
+import { useEstado, useRecordado } from '../estado.tsx';
 import { hipotecaNueva } from '../lib/caso.ts';
 import { duracion, euros, eurosCent, eurosEje, mesLargo, pct } from '../lib/formato.ts';
 import { euriborConstante, porAnios, simular } from '../lib/motor.ts';
@@ -16,6 +17,7 @@ const SERIES = [
 const CAMINOS = [
   { href: '#/aprender', titulo: 'No sé nada de hipotecas', texto: 'Una guía corta, con ejemplos que puedes tocar, desde «qué es» hasta «qué miro antes de firmar».' },
   { href: '#/capacidad', titulo: 'Quiero saber qué casa puedo pagar', texto: 'Con tus ingresos y ahorros, hasta qué precio llegas contando impuestos y gastos.' },
+  { href: '#/ayudas', titulo: 'Quiero saber qué ayudas hay', texto: 'Avales, dinero y rebajas de impuestos del Estado, tu comunidad y los ayuntamientos.' },
   { href: '#/simulador', titulo: 'Tengo una oferta y quiero simularla', texto: 'Cuota, intereses, seguros, comisiones y amortizaciones cuando quieras.' },
   { href: '#/comparar', titulo: 'Dudo entre fija, mixta y variable', texto: 'Las tres frente a frente, y qué pasa con cada una si sube el Euríbor.' },
   { href: '#/mercado', titulo: 'Quiero saber cuánto cuesta una casa', texto: 'Precios oficiales de compra y alquiler en un mapa: provincias, ciudades, barrios y calles.' },
@@ -24,10 +26,11 @@ const CAMINOS = [
 ];
 
 export function Inicio() {
-  const [capital, setCapital] = useState(200_000);
-  const [anios, setAnios] = useState(30);
-  const [tin, setTin] = useState(() => condicionesTipicas('fija').tin);
-  const [extra, setExtra] = useState(0);
+  const { cambiar } = useEstado();
+  const [capital, setCapital] = useRecordado('inicio-capital', 200_000);
+  const [anios, setAnios] = useRecordado('inicio-anios', 30);
+  const [tin, setTin] = useRecordado('inicio-tin', () => condicionesTipicas('fija').tin);
+  const [extra, setExtra] = useRecordado('inicio-extra', 0);
   const d = useDeferredValue({ capital, anios, tin, extra });
 
   const { r, base } = useMemo(() => {
@@ -68,6 +71,10 @@ export function Inicio() {
             {d.extra > 0 ? <>Con {euros(d.extra)} más al mes te ahorras <strong>{euros(base.intereses - r.intereses)}</strong> de intereses y acabas <strong>{duracion(base.meses - r.meses)} antes</strong>.</>
               : <>Cada columna es un año. Al principio pagas más <Termino id="interes">intereses</Termino>, porque debes más dinero. Prueba a poner algo de más cada mes.</>}
           </p>
+          <button type="button" className="boton mt-4" onClick={() => {
+            cambiar({ nombre: 'Mi hipoteca', hipoteca: { ...hipotecaNueva('fija', capital, anios * 12), tin, amortizaciones: extra ? [{ id: 'inicio', importe: extra, mes: 1, cadaMeses: 1, modo: 'plazo' }] : [] } });
+            location.hash = '#/simulador';
+          }}>Seguir con estos números en el simulador</button>
         </div>
       </section>
 

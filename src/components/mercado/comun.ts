@@ -1,5 +1,4 @@
 // Lo que comparten las piezas de «Mercado»: formatos, textos y carga de datos
-import { useCallback, useEffect, useState } from 'react';
 import { crearFormato } from '../../lib/formato.ts';
 import type { Punto } from '../../lib/mapa.ts';
 import type { Lugar } from '../../lib/callejero.ts';
@@ -34,20 +33,4 @@ export const QUE_ES: Record<Fuente, string> = {
   alquilerIne: 'Alquileres declarados a Hacienda, pisos y casas',
 };
 
-export interface Carga<T> { datos?: T; error: boolean; reintentar: () => void }
-/** Carga algo cuando cambia la clave. Sin clave no carga nada. */
-export function useCarga<T>(clave: string | undefined, cargar: () => Promise<T>): Carga<T> {
-  const [estado, setEstado] = useState<{ clave: string; datos?: T; error?: boolean }>();
-  const [intento, setIntento] = useState(0);
-  useEffect(() => {
-    if (!clave) return undefined;
-    let vigente = true;
-    cargar().then((datos) => { if (vigente) setEstado({ clave, datos }); }, () => { if (vigente) setEstado({ clave, error: true }); });
-    return () => { vigente = false; };
-  // «cargar» depende solo de la clave
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clave, intento]);
-  const reintentar = useCallback(() => { setEstado(undefined); setIntento((n) => n + 1); }, []);
-  const mio = estado?.clave === clave ? estado : undefined;
-  return { datos: mio?.datos, error: !!mio?.error, reintentar };
-}
+export { useCarga, type Carga } from '../../carga.ts';

@@ -17,7 +17,7 @@ export class Fallo extends Component<{ children: ReactNode }, { roto: boolean }>
         <div className="mt-6 flex flex-wrap gap-3">
           <button type="button" className="boton boton-marca" onClick={() => location.reload()}>Recargar</button>
           <button type="button" className="boton" onClick={() => {
-            try { localStorage.removeItem('hipotecas:caso'); localStorage.removeItem('hipotecas:guardados'); } catch { /* nada que borrar */ }
+            try { localStorage.removeItem('hipotecas:caso'); localStorage.removeItem('hipotecas:guardados'); sessionStorage.clear(); } catch { /* nada que borrar */ }
             location.assign(location.pathname);
           }}>Borrar y empezar de cero</button>
         </div>

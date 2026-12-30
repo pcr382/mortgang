@@ -1,11 +1,11 @@
 import { Download, Printer, Trophy } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Lineas, marcas } from '../components/graficos.tsx';
 import { BotonQuitar, Cabecera, Campo, Casilla, Nota, Opciones, Pie } from '../components/ui.tsx';
 import { euriborActual } from '../datos/index.ts';
 import { descargarTabla, puedeImprimir } from '../descargar.ts';
-import { useEstado } from '../estado.tsx';
-import { cambiarTipo, crearCamino, describir, describirEscenario, type Escenario } from '../lib/caso.ts';
+import { useEstado, useRecordado } from '../estado.tsx';
+import { cambiarTipo, crearCamino, describir, describirEscenario } from '../lib/caso.ts';
 import { euriborDeEquilibrio } from '../lib/estrategias.ts';
 import { duracion, euros, eurosCent, eurosEje, pct } from '../lib/formato.ts';
 import { euriborConstante, simular, tae, type Hipoteca } from '../lib/motor.ts';
@@ -18,9 +18,10 @@ interface Candidata { nombre: string; h: Hipoteca; color: string }
 
 export function Comparar() {
   const { caso, cambiar, cambiarHipoteca, guardados, quitar } = useEstado();
-  const [modo, setModo] = useState<'tipos' | 'guardadas'>(guardados.length > 1 ? 'guardadas' : 'tipos');
-  const [escenario, setEscenario] = useState<Escenario>(caso.escenario);
-  const [conExtra, setConExtra] = useState(true);
+  const [modo, setModo] = useRecordado<'tipos' | 'guardadas'>('comparar-modo', guardados.length > 1 ? 'guardadas' : 'tipos');
+  // El Euríbor es el mismo que en el simulador
+  const { escenario } = caso;
+  const [conExtra, setConExtra] = useRecordado('comparar-extra', true);
   const h = caso.hipoteca;
   const hayExtra = modo === 'tipos' ? h.amortizaciones.length > 0 : guardados.some((g) => g.hipoteca.amortizaciones.length > 0);
 
@@ -93,7 +94,7 @@ export function Comparar() {
             )}
             {hayExtra && <Casilla etiqueta="Contar las amortizaciones que puse en el simulador" activa={conExtra} onCambio={setConExtra} />}
           </section>
-          <section className="panel p-5"><SelectorEuribor escenario={escenario} onCambio={setEscenario} /></section>
+          <section className="panel p-5"><SelectorEuribor escenario={escenario} onCambio={(x) => cambiar({ escenario: x })} /></section>
         </div>
 
         <div className="min-w-0 space-y-6">

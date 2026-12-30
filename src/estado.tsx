@@ -1,5 +1,5 @@
 // Estado compartido: la simulación en curso y las guardadas. Vive solo en el navegador.
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { casoInicial, decodificar, revisarCaso, type Caso } from './lib/caso.ts';
 import type { Hipoteca } from './lib/motor.ts';
 
@@ -10,6 +10,48 @@ function leer(clave: string): unknown {
 }
 function escribir(clave: string, valor: unknown) {
   try { localStorage.setItem(`hipotecas:${clave}`, JSON.stringify(valor)); } catch { /* sin espacio o en modo privado */ }
+}
+
+// ── Lo que se elige en cada pantalla ─────────────────────────────────────────
+
+const recordado = (clave: string) => `hipotecas:pantalla:${clave}`;
+/** Guarda una elección para la próxima vez que se abra esa pantalla. */
+export function recordar(clave: string, valor: unknown) {
+  try { sessionStorage.setItem(recordado(clave), JSON.stringify(valor)); } catch { /* en modo privado se olvida */ }
+}
+/** ¿Lo guardado sirve? Si la web ha cambiado mientras tanto, puede tener otra forma. */
+function mismaForma(x: unknown, modelo: unknown): boolean {
+  if (typeof x !== typeof modelo || Array.isArray(x) !== Array.isArray(modelo) || (x === null) !== (modelo === null)) return false;
+  return !modelo || typeof modelo !== 'object' || Array.isArray(modelo) || Object.keys(modelo).every((k) => k in (x as object));
+}
+/** Como useState, pero no se pierde al cambiar de pantalla ni al recargar. Se olvida al cerrar la web. */
+export function useRecordado<T>(clave: string, inicial: T | (() => T), vale: (x: T) => boolean = () => true): [T, Dispatch<SetStateAction<T>>] {
+  const [valor, setValor] = useState<T>(() => {
+    const base = typeof inicial === 'function' ? (inicial as () => T)() : inicial;
+    try {
+      const x = JSON.parse(sessionStorage.getItem(recordado(clave)) ?? 'null') as T;
+      return mismaForma(x, base) && vale(x) ? x : base;
+    } catch { return base; }
+  });
+  useEffect(() => recordar(clave, valor), [clave, valor]);
+  return [valor, setValor];
+}
+
+/** Igual, pero no se olvida al cerrar: para lo que se va haciendo en varios días. */
+export function useGuardado<T>(clave: string, base: T, vale: (x: T) => boolean = () => true): [T, Dispatch<SetStateAction<T>>] {
+  const [valor, setValor] = useState<T>(() => {
+    const x = leer(clave) as T;
+    return mismaForma(x, base) && vale(x) ? x : base;
+  });
+  useEffect(() => escribir(clave, valor), [clave, valor]);
+  return [valor, setValor];
+}
+
+/** La comunidad es la misma en toda la web; en las listas de bancos se puede elegir además «Toda España». */
+export function useZona(): [string, (z: string) => void] {
+  const { caso, cambiar } = useEstado();
+  const [todas, setTodas] = useRecordado('toda-espana', false);
+  return [todas ? 'todas' : caso.comunidad, (z) => { setTodas(z === 'todas'); if (z !== 'todas') cambiar({ comunidad: z }); }];
 }
 
 interface Estado {

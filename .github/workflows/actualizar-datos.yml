@@ -1,11 +1,15 @@
-# Cada mañana mira si el BCE, el INE, el Banco de España o el Ministerio de Vivienda han
-# publicado algo nuevo.
-# Si lo hay, guarda los datos en el repositorio y Cloudflare publica la web de nuevo.
+# Dos veces al día mira si hay algo nuevo en el BCE, el INE, el Banco de España, el Ministerio
+# de Vivienda, el BOE y la base nacional de subvenciones, entre otros.
+# Si lo hay, guarda los datos en el repositorio y Cloudflare publica la web de nuevo. La primera
+# pasada del día apunta además la fecha en public/estado.json: así la web dice cuándo se miró, y
+# GitHub no apaga la tarea, como hace a los 60 días sin cambios.
 name: Actualizar datos
 
 on:
   schedule:
-    - cron: '30 6 * * *'
+    # Horas poco pedidas: a las en punto y a las y media, GitHub las retrasa mucho
+    - cron: '17 4 * * *'
+    - cron: '43 15 * * *'
   workflow_dispatch:
 
 permissions:
@@ -31,7 +35,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/datos public/vivienda
+          git add src/datos public/vivienda public/ayudas public/estado.json
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           git commit -m "Actualiza los datos oficiales"
           git push

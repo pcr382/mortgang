@@ -1,9 +1,9 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Columnas, Lineas } from '../components/graficos.tsx';
-import { condiciones, enZona, PLURALES, ZONAS } from '../components/ofertas.tsx';
+import { condiciones, enZona, marcarEnSimulador, noEncaja, nombreOferta, PLURALES, ZONAS } from '../components/ofertas.tsx';
 import { Cabecera, Campo, Cifra, Nota, Opciones, Selector, Termino } from '../components/ui.tsx';
 import { euriborActual, mercado, ofertas, type Oferta } from '../datos/index.ts';
-import { useEstado } from '../estado.tsx';
+import { useEstado, useRecordado, useZona } from '../estado.tsx';
 import { aplicarOferta, cambiarTipo, crearCamino, describir, hipotecaNueva, redondearTipo, tieneSinProductos } from '../lib/caso.ts';
 import { amortizarOAhorrar, amortizarSegunAnio, presupuestoParaTerminar } from '../lib/estrategias.ts';
 import { conSigno, duracion, euros, eurosCent, eurosEje, mesLargo, pct } from '../lib/formato.ts';
@@ -41,9 +41,11 @@ function DatosPrestamo() {
 
 function Rapido() {
   const { caso, cambiar, cambiarHipoteca } = useEstado();
-  const [meta, setMeta] = useState(7);
-  const [comision, setComision] = useState(2);
-  const [parar, setParar] = useState(3);
+  const [meta, setMeta] = useRecordado('rapido-meta', 7);
+  const [comision, setComision] = useRecordado('rapido-comision', 2);
+  const [hasta, setParar] = useRecordado('rapido-parar', 3);
+  // Si se baja la meta, no se puede parar después de haber acabado
+  const parar = Math.min(hasta, Math.max(1, meta - 1));
   const h = useDeferredValue(caso.hipoteca);
   const camino = useMemo(() => crearCamino(caso.escenario), [caso.escenario]);
 
@@ -123,12 +125,12 @@ function Rapido() {
 
 function Guardar() {
   const { caso } = useEstado();
-  const [tipo, setTipo] = useState<'fija' | 'mixta'>(caso.hipoteca.tipo === 'fija' ? 'fija' : 'mixta');
-  const [extra, setExtra] = useState(500);
-  const [rentabilidad, setRentabilidad] = useState(mercado.deposito.valor);
-  const [impuesto, setImpuesto] = useState(19);
-  const [horizonte, setHorizonte] = useState(10);
-  const [deduccion, setDeduccion] = useState(0);
+  const [tipo, setTipo] = useRecordado<'fija' | 'mixta'>('guardar-tipo', caso.hipoteca.tipo === 'fija' ? 'fija' : 'mixta');
+  const [extra, setExtra] = useRecordado('guardar-extra', 500);
+  const [rentabilidad, setRentabilidad] = useRecordado('guardar-rinde', mercado.deposito.valor);
+  const [impuesto, setImpuesto] = useRecordado('guardar-impuesto', 19);
+  const [horizonte, setHorizonte] = useRecordado('guardar-anios', 10);
+  const [deduccion, setDeduccion] = useRecordado('guardar-deduccion', 0);
   const base = useDeferredValue(caso.hipoteca);
   const camino = useMemo(() => crearCamino(caso.escenario), [caso.escenario]);
   const h = useMemo(() => delTipo(base, tipo), [base, tipo]);
@@ -200,7 +202,7 @@ function Guardar() {
 
 function Cuando() {
   const { caso } = useEstado();
-  const [importe, setImporte] = useState(10_000);
+  const [importe, setImporte] = useRecordado('cuando-importe', 10_000);
   const h = useDeferredValue(caso.hipoteca);
   const camino = useMemo(() => crearCamino(caso.escenario), [caso.escenario]);
   const todos = useMemo(() => amortizarSegunAnio(h, camino, importe, Array.from({ length: Math.floor(h.meses / 12) - 1 }, (_, i) => i + 1)), [h, camino, importe]);
@@ -245,25 +247,19 @@ function Cuando() {
 
 // ── 4. Qué oferta sale mejor ────────────────────────────────────────────────
 
-/** Por qué una oferta no sirve para este préstamo, si es que no sirve. */
-function noEncaja(o: Oferta, capital: number, meses: number): string | undefined {
-  if (o.minimo && capital < o.minimo) return `Presta desde ${euros(o.minimo)}`;
-  if (o.plazoMax && meses > o.plazoMax * 12) return `Como mucho, a ${anios(o.plazoMax)}`;
-  return undefined;
-}
 /** ¿El banco publica lo que cobra por amortizar una parte? */
 const comisionConocida = (o: Oferta) => (o.tipo === 'variable' ? o.comisionVariable : o.comision) !== undefined;
 
 const VISIBLES = 12;
 
 function Ofertas() {
-  const { caso, cambiar, cambiarHipoteca } = useEstado();
-  const [mensual, setMensual] = useState(0);
-  const [seguros, setSeguros] = useState(400);
-  const [orden, setOrden] = useState<'igual' | 'peor'>('igual');
-  const [zona, setZona] = useState(caso.comunidad);
-  const [tipo, setTipo] = useState<'todas' | TipoHipoteca>('todas');
-  const [productos, setProductos] = useState<'con' | 'sin'>('con');
+  const { caso, cambiar } = useEstado();
+  const [mensual, setMensual] = useRecordado('ofertas-mensual', 0);
+  const [seguros, setSeguros] = useRecordado('ofertas-seguros', 400);
+  const [orden, setOrden] = useRecordado<'igual' | 'peor'>('ofertas-orden', 'igual');
+  const [zona, setZona] = useZona();
+  const [tipo, setTipo] = useRecordado<'todas' | TipoHipoteca>('ofertas-tipo', 'todas');
+  const [productos, setProductos] = useRecordado<'con' | 'sin'>('ofertas-productos', 'con');
   const [todas, setTodas] = useState(false);
   const { capital, meses } = useDeferredValue(caso.hipoteca);
   const d = useDeferredValue({ mensual, seguros });
@@ -285,6 +281,13 @@ function Ofertas() {
   const minimos = [0, 1, 2].map((i) => Math.min(...filas.filter((f) => !f.falla).map((f) => f.rs[i].coste)));
   const bancos = new Set(elegidas.map((o) => o.banco)).size;
   const visibles = todas ? lista : lista.slice(0, VISIBLES);
+  /** Al simulador van la oferta y lo que se ha elegido aquí: si se pone más cada mes, también. */
+  const simularla = (o: Oferta, h: Hipoteca) => {
+    const amortizaciones: Hipoteca['amortizaciones'] = d.mensual ? [{ id: 'plan', importe: d.mensual, mes: 1, cadaMeses: 1, modo: 'plazo', total: true }] : caso.hipoteca.amortizaciones;
+    cambiar({ nombre: nombreOferta(o), hipoteca: { ...h, tasacion: caso.hipoteca.tasacion, amortizaciones } });
+    marcarEnSimulador(o);
+    location.hash = '#/simulador';
+  };
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(300px,4fr)_8fr]">
@@ -311,7 +314,7 @@ function Ofertas() {
                 return (
                   <tr key={o.id} className={falla ? 'text-tinta-2' : undefined}>
                     <td className="min-w-32 sm:min-w-48">
-                      <button type="button" className="text-left" onClick={() => { cambiar({ nombre: `${o.banco} ${o.tipo}` }); cambiarHipoteca({ ...h }); location.hash = '#/simulador'; }}>
+                      <button type="button" className="text-left" onClick={() => simularla(o, h)}>
                         <strong className="underline decoration-linea-fuerte underline-offset-4">{o.banco}</strong>{d.mensual > 0 && !comisionConocida(o) && <abbr title="No publica lo que cobra por amortizar" className="no-underline">*</abbr>}
                         <span className="block text-[0.9rem] leading-tight text-tinta-2">{NOMBRES[o.tipo]} · {condiciones(o, sin)}</span>
                       </button>

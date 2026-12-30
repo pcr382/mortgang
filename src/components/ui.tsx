@@ -151,8 +151,11 @@ export function Casilla({ etiqueta, activa, onCambio }: { etiqueta: ReactNode; a
 }
 
 export function Desplegable({ titulo, resumen, children, abierto }: { titulo: ReactNode; resumen?: ReactNode; children: ReactNode; abierto?: boolean }) {
+  const [visible, setVisible] = useState(!!abierto);
+  // Se abre solo cuando hay algo dentro, pero no se cierra solo: al quitar lo último hay que poder añadir otro
+  useEffect(() => { if (abierto) setVisible(true); }, [abierto]);
   return (
-    <details className="group" open={abierto}>
+    <details className="group" open={visible} onToggle={(e) => setVisible(e.currentTarget.open)}>
       <summary className="flex min-h-11 list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
         <span>
           <span className="block font-titulo text-[1.15rem] font-semibold leading-tight">{titulo}</span>

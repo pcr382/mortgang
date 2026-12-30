@@ -3,8 +3,8 @@
 /* global VERSION, FICHEROS */
 const PROGRAMA = `mortgang-${VERSION}`;
 const DATOS = 'mortgang-datos';
-/** Lo justo para que «Mercado» y «Este piso» se abran por toda España; cada provincia se guarda al mirarla. */
-const PRIMEROS = ['resumen', 'buscador', 'ciudades', 'gastos', 'compra/ES', 'alquiler/resumen', 'mapa/espana'].map((f) => `/vivienda/${f}.json`);
+/** Lo justo para que «Ayudas», «Mercado» y «Este piso» se abran por toda España; cada provincia se guarda al mirarla. */
+const PRIMEROS = ['resumen', 'buscador', 'ciudades', 'gastos', 'compra/ES', 'alquiler/resumen', 'mapa/espana'].map((f) => `/vivienda/${f}.json`).concat('/estado.json', '/ayudas/convocatorias.json', '/ayudas/normas.json');
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
@@ -44,5 +44,5 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   // Los ficheros de /assets/ llevan la versión en el nombre: si hay copia, vale
   if (url.pathname.startsWith('/assets/')) e.respondWith(guardada(e.request).then((r) => r ?? traer(e.request, PROGRAMA)));
-  else e.respondWith(redPrimero(e.request, url.pathname.startsWith('/vivienda/') ? DATOS : PROGRAMA));
+  else e.respondWith(redPrimero(e.request, /^\/(vivienda|ayudas)\/|^\/estado\.json$/.test(url.pathname) ? DATOS : PROGRAMA));
 });

@@ -1,12 +1,12 @@
 import { Bookmark, Download, Link2, Plus, Printer } from 'lucide-react';
 import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import { Columnas, Lineas, marcas } from '../components/graficos.tsx';
-import { SelectorOferta } from '../components/ofertas.tsx';
+import { nombreOferta, SelectorOferta } from '../components/ofertas.tsx';
 import { ComprobarOferta, FormProductos } from '../components/productos.tsx';
 import { BotonQuitar, Cabecera, Campo, Casilla, Cifra, Desplegable, Nota, Opciones, Pie, Selector, Termino } from '../components/ui.tsx';
-import { euriborActual } from '../datos/index.ts';
+import { euriborActual, ofertas } from '../datos/index.ts';
 import { compartirEnlace, conMenuCompartir, descargarTabla, puedeImprimir } from '../descargar.ts';
-import { MAX_GUARDADOS, useEstado } from '../estado.tsx';
+import { MAX_GUARDADOS, recordar, useEstado } from '../estado.tsx';
 import { aplicarOferta, cambiarTipo, codificar, crearCamino, describir, describirAmortizacion, describirEscenario, HISTORIAS, nuevoId, redondearTipo, type Caso, type Escenario } from '../lib/caso.ts';
 import { duracion, euros, eurosCent, eurosEje, mesLargo, numero, numeroExacto, pct, pctExacto, sumarMeses } from '../lib/formato.ts';
 import { COMUNIDADES, comunidad, gastosEscritura, impuestoCompra } from '../lib/impuestos.ts';
@@ -131,7 +131,10 @@ function Formulario({ caso, camino, r, taeEstimada }: { caso: Caso; camino: Retu
 
       <section className="space-y-5" aria-label="Tipo de interés">
         <div>
-          <Opciones<TipoHipoteca> etiqueta="Tipo de hipoteca" valor={h.tipo} opciones={TIPOS} onCambio={(t) => cambiarHipoteca(cambiarTipo(h, t))} />
+          <Opciones<TipoHipoteca> etiqueta="Tipo de hipoteca" valor={h.tipo} opciones={TIPOS} onCambio={(t) => {
+            // Si llevaba el nombre de una oferta («Banco fija»), ya no es esa
+            cambiar({ hipoteca: cambiarTipo(h, t), ...(ofertas.ofertas.some((o) => nombreOferta(o) === caso.nombre) && { nombre: 'Mi hipoteca' }) });
+          }} />
           <p className="mt-2 text-[0.98rem] text-tinta-2">{EXPLICACION[h.tipo]}</p>
         </div>
         {(h.tipo !== 'variable' || h.mesesIniciales > 0) && (
@@ -149,7 +152,8 @@ function Formulario({ caso, camino, r, taeEstimada }: { caso: Caso; camino: Retu
             <SelectorEuribor escenario={caso.escenario} onCambio={(escenario) => cambiar({ escenario })} />
           </>
         )}
-        <SelectorOferta etiqueta="O carga una oferta publicada" zona={caso.comunidad} onElegir={(o) => { cambiarHipoteca(aplicarOferta(h, o)); cambiar({ nombre: `${o.banco} ${o.tipo}` }); }}
+        <SelectorOferta clave="simulador" h={h} nombre={caso.nombre} etiqueta="O carga una oferta publicada" zona={caso.comunidad}
+          onElegir={(o) => { const antes = { nombre: caso.nombre, hipoteca: h }; cambiar({ nombre: nombreOferta(o), hipoteca: aplicarOferta(h, o) }); return () => cambiar(antes); }}
           ayuda={<>Interés con todas las rebajas, en bancos que trabajan en {com.nombre}. No incluye lo que cuestan los seguros. <a className="enlace" href="#/datos/ofertas">Fuente y fecha</a></>} />
       </section>
 
@@ -209,7 +213,7 @@ function Formulario({ caso, camino, r, taeEstimada }: { caso: Caso; camino: Retu
               {pagoUnico > 0 && <div><dt>Pago único de los productos</dt><dd>{euros(pagoUnico)}</dd></div>}
               <div className="border-t border-linea pt-2"><dt className="font-semibold">Total</dt><dd>{euros(ahorro)}</dd></div>
             </dl>
-            <p className="text-[0.95rem] text-tinta-2">Es el impuesto general. {com.rebajas}</p>
+            <p className="text-[0.95rem] text-tinta-2">Es el impuesto general. {com.rebajas} <a className="enlace" href="#/ayudas">Ver todas las ayudas</a></p>
           </div>
         </Desplegable>
       </section>
@@ -432,7 +436,7 @@ export function Simulador() {
             <div className="no-imprimir mt-6 flex flex-wrap items-center gap-2">
               <label className="sr-only" htmlFor="nombre-caso">Nombre de la simulación</label>
               <input id="nombre-caso" className="entrada !w-auto min-w-0 flex-1 basis-44" maxLength={60} value={caso.nombre} onChange={(e) => cambiar({ nombre: e.target.value })} />
-              <button type="button" className="boton boton-marca" onClick={() => { guardar(caso); setMensaje(`Guardada en este navegador (${Math.min(MAX_GUARDADOS, guardados.length + 1)} de ${MAX_GUARDADOS}).`); }}><Bookmark aria-hidden className="size-4" />Guardar y comparar</button>
+              <button type="button" className="boton boton-marca" onClick={() => { guardar(caso); recordar('comparar-modo', 'guardadas'); setMensaje(`Guardada en este navegador (${Math.min(MAX_GUARDADOS, guardados.length + 1)} de ${MAX_GUARDADOS}).`); }}><Bookmark aria-hidden className="size-4" />Guardar y comparar</button>
               <button type="button" className="boton" onClick={compartir}><Link2 aria-hidden className="size-4" />{conMenuCompartir ? 'Compartir' : 'Copiar enlace'}</button>
             </div>
             <p role="status" className="no-imprimir mt-2 min-h-6 text-[0.98rem]">{mensaje && <>{mensaje} {mensaje.startsWith('Guardada') && <a className="enlace" href="#/comparar">Ir a comparar</a>}</>}</p>
