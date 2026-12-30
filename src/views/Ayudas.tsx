@@ -272,8 +272,8 @@ export function Ayudas() {
           <div className="space-y-5">
           <section className="panel p-5 sm:p-7" aria-label="Resumen">
             <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-              <Cifra etiqueta="Impuestos sin ninguna rebaja" valor={euros(general)} nota={`Comprando una casa ${caso.obraNueva ? 'nueva' : 'usada'} en ${c.nombre}`} />
-              <Cifra etiqueta="Con la mejor rebaja que puede encajar" valor={mejor ? euros(mejor.impuesto) : euros(general)} nota={mejor ? <>Pagarías <strong>{euros(general - mejor.impuesto)}</strong> menos</> : 'Con estos datos no hay rebaja'} />
+              <Cifra etiqueta="Impuestos sin rebaja" valor={euros(general)} nota={`Casa ${caso.obraNueva ? 'nueva' : 'usada'} en ${c.nombre}`} />
+              <Cifra etiqueta="Con la mejor rebaja posible" valor={mejor ? euros(mejor.impuesto) : euros(general)} nota={mejor ? <>Pagarías <strong>{euros(general - mejor.impuesto)}</strong> menos</> : 'Con estos datos no hay rebaja'} />
             </div>
             <p className="mt-5 border-t border-linea pt-4">{encajan.length
               ? <>Además, {encajan.length === 1 ? 'hay un programa que puede encajar contigo' : `hay ${['', '', 'dos', 'tres', 'cuatro', 'cinco'][encajan.length] ?? encajan.length} programas que pueden encajar contigo`}: {encajan.map((p, i) => <span key={p.id}>{i > 0 && (i === encajan.length - 1 ? ' y ' : ', ')}<strong>{p.nombre}</strong></span>)}.</>

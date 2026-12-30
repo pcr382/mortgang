@@ -31,9 +31,9 @@ export function CalculadoraFamilia() {
         <div className="self-end"><Casilla etiqueta="Es para su primera casa" activa={casa} onCambio={setCasa} /></div>
       </div>
       <div className="mt-6 grid gap-x-6 gap-y-5 border-t border-linea pt-5 sm:grid-cols-3" role="status">
-        <Cifra etiqueta="Donación con los papeles en regla" valor={euros(bien)} nota="De impuestos" />
-        <Cifra etiqueta="Donación sin cumplir los requisitos" valor={euros(mal)} nota="Más intereses y multa si lo descubre Hacienda" />
-        <Cifra etiqueta="Préstamo al 0 %" valor={euros(0)} nota={<>De impuestos, y devuelves {eurosCent(cuota)} al mes durante {duracion(anios * 12)}</>} />
+        <Cifra etiqueta="Donación bien hecha" valor={euros(bien)} nota="De impuestos, con los papeles en regla" />
+        <Cifra etiqueta="Donación mal hecha" valor={euros(mal)} nota="Sin cumplir los requisitos. Más intereses y multa si lo descubre Hacienda" />
+        <Cifra etiqueta="Préstamo al 0 %" valor={euros(0)} nota={<>De impuestos. Devuelves {eurosCent(cuota)} al mes durante {duracion(anios * 12)}</>} />
       </div>
       <p className="!mt-5 !max-w-none border-t border-linea pt-4"><strong>En {c.nombre}:</strong> {DONACIONES[c.id].como}{daIgualLaCasa && ` Con estos datos ${casa ? 'saldría lo mismo si no fuera' : 'saldría lo mismo si fuera'} para la primera casa.`}</p>
       <p className="!mt-3 !max-w-none text-[0.95rem] text-tinta-2">Es una aproximación para dinero de padres o abuelos a hijos o nietos, sin otras donaciones en los tres años anteriores y con un patrimonio de menos de 400.000 €. No incluye la notaría.</p>

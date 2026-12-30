@@ -362,7 +362,7 @@ export function DiagramaFamilia() {
   ];
   return (
     <Figura ancha titulo="Tres formas de ayudar">
-      <div className="mx-auto w-fit rounded-xl border-2 border-marca bg-marca-suave px-4 py-2.5 text-center font-semibold">Tu familia quiere ayudarte con la casa</div>
+      <div className="mx-auto w-fit rounded-xl border-2 border-marca bg-marca-suave px-4 py-2.5 text-center font-semibold">Tu familia quiere ayudarte</div>
       <div aria-hidden className="mx-auto h-5 w-0.5 bg-linea-fuerte" />
       <div className="grid gap-3 sm:grid-cols-3 sm:border-t-2 sm:border-linea-fuerte sm:pt-4">
         {ramas.map((r) => (
