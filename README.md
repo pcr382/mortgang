@@ -52,7 +52,9 @@ py -3 scripts/contraste/contraste.py
 | `src/datos/regiones.json` | INE: hipotecas y precio de la vivienda | Solo, cada mes y cada trimestre |
 | `src/datos/entidades.json` | Banco de España: tipos por entidad | Solo, cada trimestre |
 | `public/vivienda/compra` y `resumen.json` | Ministerio de Vivienda (tasaciones y ventas) e INE (Indicadores Urbanos) | Solo, cada trimestre y cada año |
-| `public/vivienda/alquiler` | Ministerio de Vivienda (SERPAVI) | Solo, cada año |
+| `public/vivienda/alquiler` | Ministerio de Vivienda (SERPAVI): alquileres en vigor | Solo, cada año |
+| `public/vivienda/alquiler/nuevos.json` | Contratos nuevos: Comunitat Valenciana, Cataluña, Aragón, Illes Balears e INE (subidas) | Solo, cuando cambian |
+| `A_MANO` en `scripts/lib/nuevos.mjs` | Contratos nuevos del País Vasco y Navarra, que solo salen en un informe | **A mano**, cada trimestre |
 | `public/vivienda/gastos.json` | Agencia Tributaria: gastos medios de comunidad, tributos y seguros | Solo, cada año |
 | `public/vivienda/energia` | Comunidad de Madrid: letra energética de cada vivienda (CC BY 4.0) | Solo, cada mes |
 | `public/vivienda/ciudades.json` | INE 2021: ascensor, garaje y edad de los edificios | A mano, con `scripts/ciudades.mjs`, tras el próximo censo |

@@ -9,6 +9,7 @@ export const FUENTES = [
   { clave: 'bde', nombre: 'Banco de España', que: 'Lo que declara cada banco', cada: 'Cada trimestre', url: 'https://clientebancario.bde.es/' },
   { clave: 'compra', nombre: 'Ministerio de Vivienda e INE', que: 'Precios de compra por zonas', cada: 'Cada trimestre', url: 'https://www.mivau.gob.es/' },
   { clave: 'alquiler', nombre: 'SERPAVI', que: 'Alquileres por zonas', cada: 'Cada año', url: 'https://serpavi.mivau.gob.es/' },
+  { clave: 'nuevos', nombre: 'Comunidades autónomas e INE', que: 'Contratos nuevos de alquiler', cada: 'Cada mes', url: 'https://dadesobertes.gva.es/dataset/viv-reg-fia-2026' },
   { clave: 'gastos', nombre: 'Agencia Tributaria', que: 'Gastos de comunidad', cada: 'Cada año', url: 'https://sede.agenciatributaria.gob.es/' },
   { clave: 'energia', nombre: 'Comunidad de Madrid', que: 'Certificados energéticos', cada: 'Sin fecha fija', url: 'https://datos.comunidad.madrid/' },
   { clave: 'bdns', nombre: 'Base Nacional de Subvenciones', que: 'Convocatorias de ayudas para comprar', cada: 'Cuando se publican', url: 'https://www.infosubvenciones.es/' },

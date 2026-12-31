@@ -4,6 +4,7 @@ import { PROVINCIAS } from '../../src/lib/zonas.ts';
 import { apuntarCertificados, bajarEnergia, contar, ficherosEnergia, juntar, repartir, validarEnergia } from './energia.mjs';
 import { anioGastos, datosGastos, validarGastos } from './gastos.mjs';
 import { datosMinisterio, versionesMinisterio } from './ministerio.mjs';
+import { bajarNuevos, bajarSubidas, prepararNuevos, validarNuevos } from './nuevos.mjs';
 import { bajarSerpavi, enlaceSerpavi, leerSerpavi } from './serpavi.mjs';
 import { datosUrbanos, versionUrbanos } from './urbanos.mjs';
 import { prepararAlquiler, prepararCompra, validarAlquiler, validarCompra } from './vivienda.mjs';
@@ -48,6 +49,22 @@ export async function actualizarAlquiler() {
   for (const [f, x] of Object.entries(ficheros)) guardar(`alquiler/${f}.json`, x);
   apuntar('alquiler', enlace);
   return `actualizado (${ficheros.resumen.anios.at(-1)})`;
+}
+
+/** Contratos nuevos: lo que publican las comunidades y, donde no se publica, una estimación. Necesita los de SERPAVI. */
+export async function actualizarNuevos() {
+  const FICHERO = 'alquiler/nuevos.json';
+  const previo = leer(FICHERO);
+  const { anios, zonas } = leer('alquiler/resumen.json');
+  const { fuentes, fallos } = await bajarNuevos(previo, Object.entries(leer('buscador.json').municipios));
+  const filas = Object.assign({}, zonas, ...Object.keys(PROVINCIAS).map((p) => leer(`alquiler/${p}.json`).zonas));
+  const d = prepararNuevos({ fuentes, series: await bajarSubidas(), filas, base: anios.at(-1) });
+  validarNuevos(d);
+  const { actualizado, ...antes } = previo ?? {};
+  const igual = JSON.stringify(antes) === JSON.stringify(d);
+  if (!igual) guardar(FICHERO, { actualizado: hoy(), ...d });
+  if (fallos.length) throw new Error(fallos.join('; '));
+  return igual ? 'sin cambios' : `actualizado (${d.comprobados} municipios comprobados, fallo habitual del ${d.fallo} %)`;
 }
 
 /** Comunidad de Madrid: letra energética de cada vivienda. Solo baja los ficheros que han cambiado. */

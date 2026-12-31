@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EtiquetasEscala } from '../components/graficos.tsx';
 import { Mapa, type Pieza } from '../components/Mapa.tsx';
 import { Buscador } from '../components/mercado/Buscador.tsx';
-import { conUnidad, cuantos, importe, unidad, useCarga, type Calle, type Sitio } from '../components/mercado/comun.ts';
+import { conUnidad, cuando, cuantos, esEstimacion, importe, PUBLICAN, unidad, useCarga, type Calle, type Sitio } from '../components/mercado/comun.ts';
 import { Evolucion, FichaCalle, FichaZona } from '../components/mercado/Ficha.tsx';
 import { Edificios, FUENTE_GASTOS } from '../components/mercado/Edificios.tsx';
 import { ListaZonas } from '../components/mercado/ListaZonas.tsx';
@@ -16,21 +16,21 @@ import { fechaLarga } from '../lib/formato.ts';
 import { cajaDe, crearLocalizador, mitadDe, puntoInterior, zonasDeCalle, type Caja, type Forma, type Punto } from '../lib/mapa.ts';
 import {
   cadena, cortes, datoDe, fechaDato, grupoDe, municipioDe, nivelDe, nombreClaro, nombreDe, provinciaDe, resumenCalle,
-  type Almacen, type Operacion, type TipoAlquiler, type TipoCompra, type Vista,
+  type Almacen, type Contrato, type Operacion, type TipoAlquiler, type TipoCompra, type Vista,
 } from '../lib/vivienda.ts';
 import { COMUNIDADES, PROVINCIAS, zonaComunidad } from '../lib/zonas.ts';
 
 type Detalle = 'calles' | 'barrios' | 'distritos';
 
 const CLAVE = 'hipotecas:mercado';
-const INICIAL: Vista = { operacion: 'compra', medida: 'm2', compra: 'total', alquiler: 'piso' };
+const INICIAL: Vista = { operacion: 'compra', medida: 'm2', compra: 'total', alquiler: 'piso', contrato: 'nuevo' };
 function vistaGuardada(): Vista {
   try {
     const x = JSON.parse(localStorage.getItem(CLAVE) ?? '{}') as Partial<Vista>;
     const de = <T extends string>(v: T | undefined, validos: readonly T[], si: T) => (v && validos.includes(v) ? v : si);
     return {
       operacion: de(x.operacion, ['compra', 'alquiler'], 'compra'), medida: de(x.medida, ['m2', 'precio'], 'm2'),
-      compra: de(x.compra, ['total', 'nueva', 'usada', 'protegida'], 'total'), alquiler: de(x.alquiler, ['piso', 'casa'], 'piso'),
+      compra: de(x.compra, ['total', 'nueva', 'usada', 'protegida'], 'total'), alquiler: de(x.alquiler, ['piso', 'casa'], 'piso'), contrato: de(x.contrato, ['nuevo', 'vigente'], 'nuevo'),
     };
   } catch { return INICIAL; }
 }
@@ -58,7 +58,7 @@ export function Mercado({ seccion }: { seccion?: string }) {
   const { datos: base, error, reintentar } = useCarga('base', cargarBase);
   return (
     <>
-      <Cabecera titulo="Mercado">Cuánto cuesta comprar o alquilar en cada sitio, con precios oficiales.</Cabecera>
+      <Cabecera titulo="Mercado">Cuánto cuesta comprar o alquilar en cada sitio, con datos oficiales.</Cabecera>
       <Pestanas actual="mercado" />
       {base ? <Explorador base={base} pedida={seccion ?? 'ES'} /> : error
         ? <Nota tipo="aviso">No se han podido cargar los precios. Comprueba la conexión. <button type="button" className="enlace" onClick={reintentar}>Volver a intentarlo</button></Nota>
@@ -107,7 +107,7 @@ function Explorador({ base, pedida }: { base: Base; pedida: string }) {
   const calles = useCarga(verCalles ? provincia : undefined, () => cargarCalles(provincia!));
   const barrios = useCarga(hayBarrios ? provincia : undefined, () => cargarBarrios(provincia!));
   const a = useMemo<Almacen>(() => ({
-    resumen: base.resumen, espana: base.espana, alquileres: base.alquileres, buscador,
+    resumen: base.resumen, espana: base.espana, alquileres: base.alquileres, nuevos: base.nuevos, buscador,
     compra: prov.datos?.compra, alquilerMunicipios: prov.datos?.alquilerMunicipios, alquilerSecciones: calles.datos?.alquilerSecciones,
   }), [base, buscador, prov.datos, calles.datos]);
   const fallo = [prov, calles, barrios].find((x) => x.error);
@@ -257,13 +257,14 @@ function Explorador({ base, pedida }: { base: Base; pedida: string }) {
   }, [formaElegida, zona, municipio, sitio?.zona]);
 
   const enCalle = calle?.lugar.municipio === municipio ? calle : undefined;
-  const rCalle = enCalle && zona === municipio ? resumenCalle(a, enCalle.tramos, { ...v, operacion: 'alquiler', medida: 'm2' }) : undefined;
+  const rCalle = enCalle && zona === municipio ? resumenCalle(a, enCalle.tramos, { ...v, operacion: 'alquiler', medida: 'm2', contrato: 'nuevo' }) : undefined;
   const detalles = municipio && v.operacion === 'alquiler' ? ([
     { valor: 'calles', texto: 'Unas calles' }, ...(hayBarrios ? [{ valor: 'barrios', texto: 'Barrios' }] : []), ...(new Set(ids.map((i) => i.slice(0, 7))).size > 1 || detalle !== 'calles' ? [{ valor: 'distritos', texto: 'Distritos' }] : []),
   ] as { valor: Detalle; texto: string }[]) : [];
+  const nuevo = v.operacion === 'alquiler' && v.contrato === 'nuevo';
   const rotulo = (id: string) => {
-    const valor = datoDe(a, id, vMapa)?.valor;
-    return { nombre: nombreClaro(id, buscador), dato: valor !== undefined ? conUnidad(valor, v) : sinColor && id.length > 5 ? 'Toca para ver su precio' : 'Sin precio oficial' };
+    const d = datoDe(a, id, vMapa);
+    return { nombre: nombreClaro(id, buscador), dato: d ? `${conUnidad(d.valor, v)}${esEstimacion(d) ? ' (estimado)' : ''}` : sinColor && id.length > 5 ? 'Toca para ver su precio' : nuevo ? 'Sin datos' : 'Sin precio oficial' };
   };
   const mediaCalle = enCalle && zona === municipio && v.operacion === 'alquiler' ? resumenCalle(a, enCalle.tramos, v)?.media : undefined;
   const propio = datoDe(a, zona, v)?.valor;
@@ -277,7 +278,7 @@ function Explorador({ base, pedida }: { base: Base; pedida: string }) {
 
   return (
     <>
-      <div ref={arriba} className="panel no-imprimir scroll-mt-4 space-y-4 p-4 sm:p-5">
+      <div ref={arriba} className="panel no-imprimir flex scroll-mt-4 flex-col gap-4 p-4 sm:p-5">
         <Buscador nombres={buscador} municipio={municipio ? { codigo: municipio, nombre: buscador.municipios[municipio] } : undefined} alElegirZona={buscarZona} alElegirCalle={(l) => void buscarLugar(l)} alUbicar={ubicar} />
         {aviso && <p role="status" className="text-[0.98rem]">{aviso}</p>}
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[22.5rem]:grid-cols-[auto_auto] lg:grid-cols-[1fr_2.4fr_1fr]">
@@ -285,7 +286,10 @@ function Explorador({ base, pedida }: { base: Base; pedida: string }) {
           <div className="order-last min-[22.5rem]:col-span-2 lg:order-none lg:col-span-1">
             {v.operacion === 'compra'
               ? <Opciones<TipoCompra> oculta etiqueta="Tipo de vivienda" valor={v.compra} opciones={[{ valor: 'total', texto: 'Todas' }, { valor: 'nueva', texto: 'Obra nueva' }, { valor: 'usada', texto: 'Segunda mano' }, { valor: 'protegida', texto: 'Protegida' }]} onCambio={(compra) => cambiar({ compra })} />
-              : <Opciones<TipoAlquiler> oculta etiqueta="Tipo de vivienda" valor={v.alquiler} opciones={[{ valor: 'piso', texto: 'Pisos' }, { valor: 'casa', texto: 'Casas' }]} onCambio={(alquiler) => cambiar({ alquiler })} />}
+              : <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
+                <Opciones<Contrato> oculta etiqueta="Contrato nuevo o ya firmado" valor={v.contrato ?? 'nuevo'} opciones={[{ valor: 'nuevo', texto: 'Si alquilas hoy' }, { valor: 'vigente', texto: 'Ya alquilados' }]} onCambio={(contrato) => cambiar({ contrato })} />
+                <Opciones<TipoAlquiler> oculta etiqueta="Tipo de vivienda" valor={v.alquiler} opciones={[{ valor: 'piso', texto: 'Pisos' }, { valor: 'casa', texto: 'Casas' }]} onCambio={(alquiler) => cambiar({ alquiler })} />
+              </div>}
           </div>
           <Opciones oculta etiqueta="Precio por metro o entero" valor={v.medida} opciones={[{ valor: 'm2', texto: 'Por m²' }, { valor: 'precio', texto: v.operacion === 'compra' ? 'Total' : 'Al mes' }]} onCambio={(medida) => cambiar({ medida })} />
         </div>
@@ -333,7 +337,7 @@ function Explorador({ base, pedida }: { base: Base; pedida: string }) {
         </div>
       </div>
 
-      {v.operacion === 'alquiler' && <div className="mt-6"><Nota>Son alquileres ya firmados, según las declaraciones de la renta de {base.alquileres.anios.at(-1)}. En los anuncios de hoy suelen pedir más.</Nota></div>}
+      {v.operacion === 'alquiler' && <div className="mt-6"><Nota>{nuevo ? 'Es el precio de un contrato nuevo, publicado o estimado. En los anuncios suelen pedir más.' : <>Son todos los alquileres en vigor en {base.alquileres.anios.at(-1)}, también los de hace años, según las declaraciones de la renta. Un contrato nuevo cuesta más: lo tienes en <button type="button" className="enlace" onClick={() => cambiar({ contrato: 'nuevo' })}>Si alquilas hoy</button>.</>}</Nota></div>}
 
       {!cargando && <Vivienda a={a} zonas={zonas} provincia={provincia} compra={v.compra} alquiler={v.alquiler} porMetroCalle={rCalle?.media} />}
       {!cargando && !(enCalle && zona === municipio) && <Evolucion a={a} zonas={zonas} v={v} />}
@@ -356,7 +360,7 @@ function Leyenda({ limites, hay, faltan, v }: { limites: number[]; hay: boolean;
           <EtiquetasEscala etiquetas={limites.map((l, i) => ({ en: ((i + 1) / n) * 100, texto: importe(l, v).replace(/\s€$/, '') }))} />
         </div>
       )}
-      {faltan && <span className="flex items-center gap-2 pb-1 leading-3"><span aria-hidden className="size-3 rounded-[3px] border border-linea-fuerte bg-(--mapa-nada)" />Sin precio oficial</span>}
+      {faltan && <span className="flex items-center gap-2 pb-1 leading-3"><span aria-hidden className="size-3 rounded-[3px] border border-linea-fuerte bg-(--mapa-nada)" />{v.operacion === 'alquiler' && v.contrato === 'nuevo' ? 'Sin datos' : 'Sin precio oficial'}</span>}
     </div>
   );
 }
@@ -366,7 +370,7 @@ function Fuentes({ base }: { base: Base }) {
   return (
     <section className="mt-12" id="fuentes">
       <h2>De dónde salen los precios</h2>
-      <p className="mt-2 max-w-[68ch] text-tinta-2">Todos son oficiales. La web mira cada día si hay datos nuevos; los de compra cambiaron por última vez el {fechaLarga(actualizado)}.</p>
+      <p className="mt-2 max-w-[68ch] text-tinta-2">Todos salen de organismos oficiales; cuando algo es una estimación nuestra, lo decimos. La web mira cada día si hay datos nuevos; los de compra cambiaron por última vez el {fechaLarga(actualizado)}.</p>
       <div className="panel mt-4 divide-y divide-linea px-5">
         <div className="py-4"><Desplegable titulo="Compra: provincias y ciudades" resumen={`Ministerio de Vivienda y Agenda Urbana · ${fechaDato(fechas.m2)}`}>
           <div className="prosa">
@@ -381,9 +385,18 @@ function Fuentes({ base }: { base: Base }) {
             <p><EnlaceExterno href="https://www.ine.es/dyngs/Prensa/UA2026.htm">Indicadores Urbanos del INE</EnlaceExterno></p>
           </div>
         </Desplegable></div>
-        <div className="py-4"><Desplegable titulo="Alquiler: hasta unas pocas calles" resumen={`SERPAVI, Ministerio de Vivienda y Agenda Urbana · ${base.alquileres.anios.at(-1)}`}>
+        <div className="py-4"><Desplegable titulo="Alquiler: si alquilas hoy" resumen={`Comunidades autónomas e INE · ${base.nuevos.anio}`}>
           <div className="prosa">
-            <p>Alquileres de vivienda habitual que los dueños declaran a Hacienda. La zona más pequeña es la <Termino id="seccion-censal">sección censal</Termino>: unas pocas calles. Donde hay muy pocos alquileres no se publica nada, para proteger a quien vive allí.</p>
+            <p>De seis comunidades hay datos de lo que se paga en los <strong>contratos nuevos</strong>, casi siempre a partir de las fianzas. Allí, el alquiler al mes es ese:</p>
+            <ul>{(Object.keys(PUBLICAN) as (keyof typeof PUBLICAN)[]).map((f) => <li key={f}><EnlaceExterno href={PUBLICAN[f].url}>{PUBLICAN[f].donde}</EnlaceExterno>: contratos firmados {cuando(base.nuevos.fuentes[f].periodo)}.</li>)}</ul>
+            <p>En el resto lo <strong>estimamos</strong>. Partimos del cuarto más caro de los alquileres en vigor en {base.nuevos.base}, que se parece a lo que pagaban los contratos nuevos de ese año, y le sumamos lo que suben los contratos nuevos de cada provincia según el INE. La subida de los años que el INE aún no ha publicado la suponemos igual a la última.</p>
+            <p>Hemos ajustado la cuenta con {cuantos(base.nuevos.comprobados)} municipios donde se publican los dos datos: allí, el fallo habitual es del {base.nuevos.fallo} %. Por barrios, calles y por metro siempre es una estimación, y para las casas suponemos la misma diferencia que en los pisos.</p>
+            <p><EnlaceExterno href="https://www.ine.es/dyngs/Prensa/es/IPVA2024.htm">Índice de alquiler del INE</EnlaceExterno></p>
+          </div>
+        </Desplegable></div>
+        <div className="py-4"><Desplegable titulo="Alquiler: ya alquilados, hasta unas pocas calles" resumen={`SERPAVI, Ministerio de Vivienda y Agenda Urbana · ${base.alquileres.anios.at(-1)}`}>
+          <div className="prosa">
+            <p>Todos los alquileres de vivienda habitual que los dueños declaran a Hacienda, también los firmados hace años: por eso salen más bajos que un contrato nuevo. La zona más pequeña es la <Termino id="seccion-censal">sección censal</Termino>: unas pocas calles. Donde hay muy pocos alquileres no se publica nada, para proteger a quien vive allí.</p>
             <p>Al buscar una calle, miramos por qué zonas pasa y hacemos la media según los metros de cada tramo.</p>
             <p><EnlaceExterno href="https://www.mivau.gob.es/vivienda/alquila-bien-es-tu-derecho/serpavi">Sistema de precios del alquiler (SERPAVI)</EnlaceExterno></p>
           </div>

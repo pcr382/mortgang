@@ -7,7 +7,10 @@ export type Operacion = 'compra' | 'alquiler';
 export type Medida = 'm2' | 'precio';
 export type TipoCompra = 'total' | 'nueva' | 'usada' | 'protegida';
 export type TipoAlquiler = 'piso' | 'casa';
-export interface Vista { operacion: Operacion; medida: Medida; compra: TipoCompra; alquiler: TipoAlquiler }
+/** «nuevo»: lo que cuesta alquilar hoy. «vigente»: lo que pagan quienes ya están dentro, que es lo que publica el Ministerio */
+export type Contrato = 'nuevo' | 'vigente';
+/** Sin «contrato», los alquileres en vigor */
+export interface Vista { operacion: Operacion; medida: Medida; compra: TipoCompra; alquiler: TipoAlquiler; contrato?: Contrato }
 
 export const TIPOS_COMPRA: readonly TipoCompra[] = ['total', 'nueva', 'usada', 'protegida'];
 
@@ -36,6 +39,22 @@ export interface CompraProvincia {
 /** nº de alquileres, céntimos por m² al mes (mitad, cuarto barato, cuarto caro), € al mes (igual) y m² */
 type Actual = (number | null)[];
 export type FilaAlquiler = [piso: Actual | 0, seriePiso: (number | null)[] | 0, casa?: Actual | 0, serieCasa?: (number | null)[]];
+/** Quién publica los contratos nuevos de una comunidad, y de cuándo son */
+export type FuenteNuevos = 'gva' | 'cataluna' | 'aragon' | 'baleares' | 'euskadi' | 'navarra';
+export interface Nuevos {
+  /** Año al que se refiere la estimación, y el de los alquileres en vigor de los que sale */
+  anio: number;
+  base: number;
+  /** Municipios donde se ha podido comparar, fallo habitual en % y, entre 8 de cada 10, lo real dividido entre lo estimado */
+  comprobados: number;
+  fallo: number;
+  margen: [number, number];
+  fuentes: Record<FuenteNuevos, { anio: number; periodo: string; /** Publica la media; si no, el del medio */ media?: true }>;
+  /** Por cuánto multiplicar el cuarto caro de los alquileres en vigor de cada zona */
+  factores: Record<string, number>;
+  /** € al mes de los contratos firmados, cuántos son, los del año anterior y sus cuartos barato y caro */
+  publicados: Record<string, [fuente: FuenteNuevos, valor: number, casos?: number | null, antes?: number | null, barato?: number | null, caro?: number | null]>;
+}
 export interface Buscador { municipios: Record<string, string>; barrios: Record<string, [nombre: string, municipio: string]> }
 
 /** Lo que haya cargado hasta el momento. «Provincia» es la que se está mirando. */
@@ -44,12 +63,14 @@ export interface Almacen {
   espana: Espana;
   alquileres: { anios: number[]; zonas: Record<string, FilaAlquiler> };
   buscador: Buscador;
+  /** Hace falta para «lo que cuesta alquilar hoy» */
+  nuevos?: Nuevos;
   compra?: CompraProvincia;
   alquilerMunicipios?: Record<string, FilaAlquiler>;
   alquilerSecciones?: Record<string, FilaAlquiler>;
 }
 
-export type Fuente = 'tasacion' | 'ventas' | 'escrituras' | 'alquiler' | 'alquilerIne';
+export type Fuente = 'tasacion' | 'ventas' | 'escrituras' | 'alquiler' | 'alquilerIne' | 'nuevo' | 'estimado';
 export interface Dato {
   valor: number;
   /** Cambio en un año, en % */
@@ -62,6 +83,10 @@ export interface Dato {
   tamano?: number;
   /** «2026-2» o «2025» */
   fecha: string;
+  /** Entre qué dos valores estará el real en 8 de cada 10 casos, si es una estimación sin contratos publicados cerca */
+  margen?: [number, number];
+  /** De qué contratos nuevos sale, si se publican en esa zona o en una que la contiene */
+  segun?: { zona: string; fuente: FuenteNuevos; periodo: string; media: boolean };
   fuente: Fuente;
 }
 
@@ -207,8 +232,49 @@ function datoAlquiler(a: Almacen, zona: string, medida: Medida, tipo: TipoAlquil
   };
 }
 
+/** De la zona hacia arriba, la primera de la que se sabe cuánto se separan los contratos nuevos de los que ya hay */
+function conFactor(a: Almacen, zona: string): string | undefined {
+  const f = a.nuevos?.factores;
+  return f && [zona, municipioDe(zona, a.buscador), `P${provinciaDe(zona, a.buscador)}`].find((z) => z && z in f);
+}
+
+/** Lo que cuesta un contrato nuevo: el publicado, si lo hay, o una estimación a partir de los alquileres en vigor */
+function datoNuevo(a: Almacen, zona: string, medida: Medida, tipo: TipoAlquiler): Dato | undefined {
+  const n = a.nuevos;
+  if (!n) return undefined;
+  const vigente = datoAlquiler(a, zona, medida, tipo);
+  const { tamano } = vigente ?? {};
+  // Lo publicado junta pisos y casas, va por vivienda y casi todo son pisos
+  const suyo = medida === 'precio' && tipo === 'piso' ? n.publicados[zona] : undefined;
+  if (suyo) {
+    const [fuente, valor, casos, antes, barato, caro] = suyo;
+    const { anio, periodo, media } = n.fuentes[fuente];
+    return {
+      valor, variacion: cambio(valor, antes), fecha: String(anio), fuente: 'nuevo', segun: { zona, fuente, periodo, media: !!media },
+      ...(barato && caro ? { rango: [barato, caro] as [number, number] } : {}), ...(casos ? { casos } : {}), ...(tamano && { tamano }),
+    };
+  }
+  const de = conFactor(a, zona);
+  if (!vigente || !de) return undefined;
+  const conPisos = (z: string) => { const p = datoAlquiler(a, z, medida, 'piso'); return p?.rango && { mitad: p.valor, caro: p.rango[1] }; };
+  const pisos = conPisos(zona) ?? (tipo === 'casa' ? conPisos(de) : undefined);
+  if (!pisos) return undefined;
+  // Entre las casas hay de todo y su cuarto caro engaña: se separan de las que ya hay lo mismo que los pisos
+  const bruto = (tipo === 'casa' ? (vigente.valor * pisos.caro) / pisos.mitad : pisos.caro) * n.factores[de];
+  const [fuente] = n.publicados[de] ?? [];
+  // Sin falsa precisión: de diez en diez euros al mes y de diez en diez céntimos por metro
+  const redondo = (x: number) => (medida === 'm2' ? Math.round(x * 10) / 10 : Math.round(x / 10) * 10);
+  return {
+    valor: redondo(bruto), fecha: String(fuente ? n.fuentes[fuente].anio : n.anio), fuente: 'estimado', ...(tamano && { tamano }),
+    // En toda España unos fallos se compensan con otros, y con las casas no hay con qué comprobarlo
+    ...(fuente ? { segun: { zona: de, fuente, periodo: n.fuentes[fuente].periodo, media: !!n.fuentes[fuente].media } }
+      : zona === 'ES' || tipo === 'casa' ? {} : { margen: n.margen.map((x) => redondo(bruto * x)) as [number, number] }),
+  };
+}
+
 export function datoDe(a: Almacen, zona: string, v: Vista): Dato | undefined {
-  return v.operacion === 'compra' ? datoCompra(a, zona, v.medida, v.compra) : datoAlquiler(a, zona, v.medida, v.alquiler);
+  if (v.operacion === 'compra') return datoCompra(a, zona, v.medida, v.compra);
+  return (v.contrato === 'nuevo' ? datoNuevo : datoAlquiler)(a, zona, v.medida, v.alquiler);
 }
 
 /** El dato de la zona o, si no lo hay, el de la más pequeña que la contiene. */
@@ -262,8 +328,9 @@ export function comparables(a: Almacen, zonas: string[], v: Vista): string[] {
   if (!fuente) return [];
   const validas: Record<Fuente, Nivel[]> = {
     tasacion: ['provincia', 'pais'], ventas: ['pais'], escrituras: ['municipio', 'pais'],
-    alquiler: ['municipio', 'provincia'], alquilerIne: ['municipio', 'pais'],
+    alquiler: ['municipio', 'provincia'], alquilerIne: ['municipio', 'pais'], nuevo: ['municipio', 'provincia', 'pais'], estimado: ['municipio', 'provincia', 'pais'],
   };
+  if (fuente === 'nuevo' || fuente === 'estimado') return mayores.filter((z) => validas[fuente].includes(nivelDe(z)!) && datoDe(a, z, v)).slice(0, 2);
   return mayores.filter((z) => validas[fuente].includes(nivelDe(z)!) && serieDe(a, z, v, fuente)?.v.some((x) => x !== undefined));
 }
 

@@ -4,14 +4,14 @@ import { test } from 'node:test';
 import type { MapaCompacto } from './mapa.ts';
 import {
   cadena, comparables, cortes, datoCercano, datoDe, enAnios, escribirPeriodo, fechaDato, grupoDe, municipioDe, nivelDe, nombreClaro, nombreDe, porEdificio, provinciaDe,
-  resumenCalle, serieDe, TIPOS_COMPRA, ventasDe, type Almacen, type Buscador, type CompraProvincia, type Espana, type FilaAlquiler, type Resumen, type Vista,
+  resumenCalle, serieDe, TIPOS_COMPRA, ventasDe, type Almacen, type Buscador, type CompraProvincia, type Espana, type FilaAlquiler, type Nuevos, type Resumen, type Vista,
 } from './vivienda.ts';
 import { COMUNIDADES, comunidadDe, PROVINCIAS, zonaComunidad } from './zonas.ts';
 
 // Se prueba con los ficheros publicados. Nada de cifras fijas: cambian con cada actualización.
 const leer = <T>(f: string) => JSON.parse(readFileSync(new URL(`../../public/vivienda/${f}.json`, import.meta.url), 'utf8')) as T;
 const b = leer<Buscador>('buscador');
-const base = { resumen: leer<Resumen>('resumen'), espana: leer<Espana>('compra/ES'), alquileres: leer<Almacen['alquileres']>('alquiler/resumen'), buscador: b };
+const base = { resumen: leer<Resumen>('resumen'), espana: leer<Espana>('compra/ES'), alquileres: leer<Almacen['alquileres']>('alquiler/resumen'), nuevos: leer<Nuevos>('alquiler/nuevos'), buscador: b };
 const TODAS = Object.keys(PROVINCIAS).sort();
 const provincia = (p: string): Almacen => ({
   ...base, compra: leer<CompraProvincia>(`compra/${p}`),
@@ -22,6 +22,15 @@ const V: Vista = { operacion: 'compra', medida: 'm2', compra: 'total', alquiler:
 const VISTAS: Vista[] = (['m2', 'precio'] as const).flatMap((medida) => [
   ...TIPOS_COMPRA.map((compra) => ({ ...V, medida, compra })), ...(['piso', 'casa'] as const).map((alquiler) => ({ ...V, operacion: 'alquiler' as const, medida, alquiler })),
 ]);
+
+test('lo que «Mercado» carga al abrirse se guarda para usarlo sin conexión', () => {
+  const texto = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const [base_] = /cargarBase[\s\S]*?\]\);/.exec(texto('datos/vivienda.ts'))!;
+  const primeros = /PRIMEROS = \[([^\]]*)\]/.exec(texto('sw.js'))![1];
+  const ficheros = [...base_.matchAll(/pedir<.*?>\('([^']+)'\)|mapa\('([^']+)'\)/g)].map((m) => m[1] ?? `mapa/${m[2]}`);
+  assert.ok(ficheros.length >= 6, String(ficheros));
+  for (const f of ficheros) assert.ok(primeros.includes(`'${f}'`), f);
+});
 
 test('qué es cada zona y de qué cuelga', () => {
   assert.deepEqual(['ES', 'C01', 'P04', '04013', '0401301', '0401301001', 'ES001D01001'].map(nivelDe), ['pais', 'comunidad', 'provincia', 'municipio', 'distrito', 'seccion', 'barrio']);
@@ -145,9 +154,50 @@ test('cada dato sale de su serie y tiene un valor posible', () => {
   assert.ok(datos > 100_000, `solo ${datos} datos`);
 });
 
+test('alquilar hoy: lo publicado donde se publica y, si no, una estimación que lo dice', () => {
+  const v: Vista = { ...V, operacion: 'alquiler', medida: 'precio', contrato: 'nuevo' };
+  const de = (p: string, z: string, c: Partial<Vista> = {}) => datoDe(almacenes.get(p)!, z, { ...v, ...c })!;
+  const n = base.nuevos;
+  for (const [p, z, fuente] of [['46', '46250', 'gva'], ['08', '08019', 'cataluna'], ['50', '50297', 'aragon'], ['07', '07040', 'baleares'], ['48', '48020', 'euskadi'], ['31', 'P31', 'navarra']]) {
+    const d = de(p, z);
+    assert.deepEqual([d.fuente, d.segun!.fuente, d.valor, d.margen], ['nuevo', fuente, n.publicados[z][1], undefined], z);
+    // Por metro no se publica: es una estimación ajustada a esos contratos
+    const m = de(p, z, { medida: 'm2' });
+    assert.deepEqual([m.fuente, m.segun!.zona, m.segun!.fuente], ['estimado', z, fuente], z);
+    assert.ok(m.valor > de(p, z, { medida: 'm2', contrato: 'vigente' }).valor, z);
+  }
+  for (const [p, z] of [['28', '28079'], ['29', '29067'], ['04', '04013'], ['41', 'P41']]) {
+    const [d, ya] = [de(p, z), de(p, z, { contrato: 'vigente' })];
+    assert.deepEqual([d.fuente, d.segun, ya.fuente], ['estimado', undefined, 'alquiler'], z);
+    assert.ok(d.valor > ya.valor * 1.1 && d.margen![0] > ya.valor * 0.9, `${z}: ${d.valor} y ${ya.valor}`);
+    assert.equal(d.valor % 10, 0);
+  }
+  // Un barrio y una calle usan el ajuste de su ciudad
+  const a = almacenes.get('46')!;
+  const seccion = Object.keys(a.alquilerSecciones!).find((c) => c.startsWith('46250') && c.length === 10 && datoDe(a, c, v))!;
+  assert.equal(datoDe(a, seccion, v)!.segun!.zona, '46250');
+  assert.equal(de('46', 'ES').margen, undefined);
+  assert.deepEqual(comparables(a, cadena('46250', b), v), ['P46', 'ES']);
+  // Sin el fichero de contratos nuevos no se inventa nada
+  assert.equal(datoDe({ ...a, nuevos: undefined }, '46250', v), undefined);
+});
+
 test('siempre hay un dato que enseñar, aunque sea el de la zona de encima', () => {
   for (const [p, a] of almacenes) for (const z of Object.keys(b.municipios).filter((c) => c.startsWith(p))) {
     for (const v of [V, { ...V, operacion: 'alquiler' } as Vista]) assert.ok(datoCercano(a, cadena(z, b), v), `${z} ${v.operacion}`);
+  }
+  for (const [p, a] of almacenes) for (const alquiler of ['piso', 'casa'] as const) for (const medida of ['m2', 'precio'] as const) {
+    const v: Vista = { ...V, operacion: 'alquiler', medida, alquiler, contrato: 'nuevo' };
+    for (const z of [...Object.keys(a.alquilerMunicipios!), ...Object.keys(a.alquilerSecciones!), ...Object.keys(a.compra!.barrios)]) {
+      const [nuevo, ya] = [datoDe(a, z, v), datoDe(a, z, { ...v, contrato: 'vigente' })];
+      // Donde se conoce lo que pagan los que ya están, se dice también lo que cuesta entrar hoy
+      if (ya?.rango && alquiler === 'piso') assert.ok(nuevo, `${z} ${alquiler} ${medida}`);
+      if (!nuevo) continue;
+      assert.ok(nuevo.valor >= (medida === 'm2' ? 0.2 : 20) && nuevo.valor <= (medida === 'm2' ? 100 : 15_000), `${z} ${medida} ${nuevo.valor}`);
+      if (nuevo.margen) assert.ok(nuevo.margen[0] < nuevo.valor && nuevo.margen[1] > nuevo.valor, z);
+      if (nuevo.rango) assert.ok(nuevo.rango[0] <= nuevo.valor && nuevo.rango[1] >= nuevo.valor, z);
+    }
+    assert.ok(datoDe(a, `P${p}`, v), p);
   }
   // Las comparaciones no mezclan tasaciones con escrituras ni con alquileres
   const a = almacenes.get('28')!;

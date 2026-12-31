@@ -3,13 +3,13 @@ import { TrendingDown, TrendingUp, Undo2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
   cadena, comparables, datoCercano, datoDe, enAnios, escribirPeriodo, fechaDato, nivelDe, nombreClaro, nombreDe, porEdificio, resumenCalle, serieDe,
-  TIPOS_COMPRA, ventasDe, type Almacen, type Dato, type TipoAlquiler, type TipoCompra, type Vista,
+  TIPOS_COMPRA, ventasDe, type Almacen, type Contrato, type Dato, type TipoAlquiler, type TipoCompra, type Vista,
 } from '../../lib/vivienda.ts';
 import { conCatastro, enlaceCatastro } from '../../lib/callejero.ts';
 import { Lineas } from '../graficos.tsx';
 import { abrirPiso } from '../piso/entrada.ts';
 import { EnlaceExterno, Termino } from '../ui.tsx';
-import { cambioPct, conUnidad, cuantos, importe, NOMBRES_COMPRA, QUE_ES, unidad, type Calle, type Sitio } from './comun.ts';
+import { cambioPct, conUnidad, cuando, cuantos, importe, NOMBRES_COMPRA, PUBLICAN, QUE_ES, unidad, type Calle, type Sitio } from './comun.ts';
 
 const provinciaConArticulo = (zona: string, a: Almacen) => (nivelDe(zona) === 'provincia' ? `la provincia de ${nombreDe(zona, a.buscador)}` : nivelDe(zona) === 'pais' ? 'España' : nombreDe(zona, a.buscador));
 
@@ -43,7 +43,7 @@ function Rango({ dato, v }: { dato: Dato; v: Vista }) {
 function Comparacion({ a, zona, dato, zonas, v }: { a: Almacen; zona: string; dato: Dato; zonas: string[]; v: Vista }) {
   const partes = comparables(a, zonas, v).flatMap((z) => {
     // Con la misma fuente: un barrio se compara con las escrituras de su municipio, no con sus tasaciones
-    const otro = serieDe(a, z, v, dato.fuente)?.v.findLast((x) => x !== undefined);
+    const otro = v.contrato === 'nuevo' && v.operacion === 'alquiler' ? datoDe(a, z, v)?.valor : serieDe(a, z, v, dato.fuente)?.v.findLast((x) => x !== undefined);
     if (!otro || v.medida !== 'm2') return [];
     const d = Math.round((dato.valor / otro - 1) * 100);
     const donde = provinciaConArticulo(z, a);
@@ -51,6 +51,22 @@ function Comparacion({ a, zona, dato, zonas, v }: { a: Almacen; zona: string; da
   });
   if (!partes.length || nivelDe(zona) === 'pais') return null;
   return <p className="mt-3">Es {partes.map((p) => p.texto).join(' y ')}.</p>;
+}
+
+/** De dónde sale el precio de un contrato nuevo, y cuánto pagan quienes ya están dentro */
+function DeDonde({ a, zona, dato, v }: { a: Almacen; zona: string; dato: Dato; v: Vista }) {
+  const { segun, margen, casos } = dato;
+  const ya = datoDe(a, zona, { ...v, contrato: 'vigente' });
+  return (
+    <>
+      {ya && <p className="mt-3">Quienes ya viven de alquiler pagan <strong>{conUnidad(ya.valor, v)}</strong>, con contratos que a menudo son de hace años.</p>}
+      <p className="mt-3 text-[0.95rem] text-tinta-2">
+        {dato.fuente === 'nuevo' && segun ? <>{casos ? `${segun.media ? 'Media' : 'El del medio'} de los ${cuantos(casos)} contratos firmados` : 'Media de los contratos firmados'} {cuando(segun.periodo)}, según {PUBLICAN[segun.fuente].quien}. Junta pisos y casas.</>
+          : segun ? <><strong>Es una estimación</strong>, ajustada a los contratos firmados {cuando(segun.periodo)} en {segun.zona === zona ? 'esta zona' : provinciaConArticulo(segun.zona, a)}, que publica {PUBLICAN[segun.fuente].quien}.</>
+            : <><strong>Es una estimación</strong>: {zona === 'ES' ? 'de la mayoría de comunidades no hay' : 'aquí no hay'} datos abiertos de lo que se firma. Sale de los alquileres de {a.nuevos?.base} y de lo que suben los contratos nuevos, según el INE.{margen && <> Lo normal es que el real esté entre {importe(margen[0], v)} y {importe(margen[1], v)}.</>}</>}
+      </p>
+    </>
+  );
 }
 
 const marca = <span className="text-tinta-2">*</span>;
@@ -102,7 +118,7 @@ function TablaCompra({ a, zonas }: { a: Almacen; zonas: string[] }) {
 function TablaAlquiler({ a, zona }: { a: Almacen; zona: string }) {
   const tipos = (['piso', 'casa'] as const).filter((t) => datoDe(a, zona, { operacion: 'alquiler', medida: 'm2', compra: 'total', alquiler: t }));
   if (!tipos.length) return null;
-  const ver = (t: TipoAlquiler, medida: Vista['medida']) => { const v: Vista = { operacion: 'alquiler', medida, compra: 'total', alquiler: t }; const d = datoDe(a, zona, v); return d ? importe(d.valor, v) : '—'; };
+  const ver = (t: TipoAlquiler, medida: Vista['medida'], contrato: Contrato) => { const v: Vista = { operacion: 'alquiler', medida, compra: 'total', alquiler: t, contrato }; const d = datoDe(a, zona, v); return d ? importe(d.valor, v) : '—'; };
   const d = (t: TipoAlquiler) => datoDe(a, zona, { operacion: 'alquiler', medida: 'm2', compra: 'total', alquiler: t });
   const juntos = d('piso')?.fuente === 'alquilerIne';
   return (
@@ -110,10 +126,11 @@ function TablaAlquiler({ a, zona }: { a: Almacen; zona: string }) {
       <table className="tabla tabla-justa">
         <thead><tr><th>Alquiler</th>{tipos.map((t) => <th key={t}>{juntos ? 'Pisos y casas' : t === 'piso' ? 'Pisos' : 'Casas'}</th>)}</tr></thead>
         <tbody>
-          <tr className="font-semibold"><td>Al mes</td>{tipos.map((t) => <td key={t}>{ver(t, 'precio')}</td>)}</tr>
-          <tr><td>Por m² al mes</td>{tipos.map((t) => <td key={t}>{ver(t, 'm2')}</td>)}</tr>
+          {([['nuevo', 'Si alquilas hoy'], ['vigente', 'Ya alquilados']] as const).flatMap(([c, texto]) => (['precio', 'm2'] as const).map((m) => (
+            <tr key={c + m} className={m === 'precio' ? 'font-semibold' : undefined}><td>{texto}, {m === 'precio' ? 'al mes' : 'por m²'}</td>{tipos.map((t) => <td key={t}>{ver(t, m, c)}</td>)}</tr>
+          )))}
           {!juntos && <tr><td>Tamaño habitual</td>{tipos.map((t) => <td key={t}>{d(t)?.tamano ? `${d(t)!.tamano} m²` : '—'}</td>)}</tr>}
-          {!juntos && <tr><td>Alquileres contados</td>{tipos.map((t) => <td key={t}>{d(t)?.casos ? cuantos(d(t)!.casos!) : '—'}</td>)}</tr>}
+          {!juntos && <tr><td>Alquileres en vigor</td>{tipos.map((t) => <td key={t}>{d(t)?.casos ? cuantos(d(t)!.casos!) : '—'}</td>)}</tr>}
         </tbody>
       </table>
     </div>
@@ -121,7 +138,9 @@ function TablaAlquiler({ a, zona }: { a: Almacen; zona: string }) {
 }
 
 /** Evolución de la zona y de las que la contienen, con la misma fuente */
-export function Evolucion({ a, zonas, v }: { a: Almacen; zonas: string[]; v: Vista }) {
+export function Evolucion({ a, zonas, v: pedida }: { a: Almacen; zonas: string[]; v: Vista }) {
+  // De los contratos nuevos no hay una serie igual para todas las zonas
+  const v: Vista = { ...pedida, contrato: 'vigente' };
   const cercano = datoCercano(a, zonas, v);
   if (!cercano) return null;
   const desde = zonas.slice(zonas.indexOf(cercano.zona));
@@ -140,7 +159,7 @@ export function Evolucion({ a, zonas, v }: { a: Almacen; zonas: string[]; v: Vis
   return (
     <section className="mt-12">
       <h2>Cómo ha cambiado</h2>
-      <p className="mt-2 max-w-[68ch] text-tinta-2">{QUE_ES[fuente]}{fuente === 'tasacion' ? '' : `, ${unidad(enMetros)}`}{v.operacion === 'compra' ? (v.compra === 'total' ? '' : `. ${NOMBRES_COMPRA[v.compra]}`) : fuente === 'alquiler' ? `. ${v.alquiler === 'piso' ? 'Pisos' : 'Casas'}` : ''}. Sin descontar la inflación.</p>
+      <p className="mt-2 max-w-[68ch] text-tinta-2">{QUE_ES[fuente]}{fuente === 'tasacion' ? '' : `, ${unidad(enMetros)}`}{v.operacion === 'compra' ? (v.compra === 'total' ? '' : `. ${NOMBRES_COMPRA[v.compra]}`) : fuente === 'alquiler' ? `. ${v.alquiler === 'piso' ? 'Pisos' : 'Casas'}` : ''}. Sin descontar la inflación.{pedida.operacion === 'alquiler' && pedida.contrato === 'nuevo' && ' De los contratos nuevos no hay una serie igual para toda España.'}</p>
       <div className="panel mt-4 p-4 sm:p-6">
         <Lineas key={`${cercano.zona}${v.operacion}${v.medida}${v.compra}${v.alquiler}`} xs={principal.xs} series={series} marcasX={anios.filter((x) => x % cada === 0)} etiquetaX={String}
           titulo={(x) => fechaDato(escribirPeriodo(x, principal.trimestral))} formato={(x) => importe(x, enMetros)} formatoEje={(x) => (Math.abs(x) < 100 ? `${x.toLocaleString('es-ES')} €` : `${cuantos(x)} €`)}
@@ -166,6 +185,7 @@ export function FichaZona({ a, zona, zonas, v, sitio, cargando, volver }: {
 }) {
   const cercano = datoCercano(a, zonas, v);
   const propio = cercano?.zona === zona;
+  const nuevo = v.operacion === 'alquiler' && v.contrato === 'nuevo';
   const nivel = nivelDe(zona)!;
   const fecha = cercano && fechaDato(cercano.dato.fecha);
   const queBusca = v.operacion === 'compra' ? (v.compra === 'total' ? 'compra' : NOMBRES_COMPRA[v.compra].toLowerCase()) : `alquiler de ${v.alquiler === 'piso' ? 'pisos' : 'casas'}`;
@@ -181,7 +201,7 @@ export function FichaZona({ a, zona, zonas, v, sitio, cargando, volver }: {
           <p className="mt-1.5 text-[1.05rem]">{unidad(v)}</p>
           <Cambio dato={cercano.dato} />
           <Comparacion a={a} zona={cercano.zona} dato={cercano.dato} zonas={zonas.slice(zonas.indexOf(cercano.zona))} v={v} />
-          <p className="mt-3 text-[0.95rem] text-tinta-2">{QUE_ES[cercano.dato.fuente]}, {fecha}.{cercano.dato.casos !== undefined && cercano.dato.casos < 30 && ` Solo hay ${cuantos(cercano.dato.casos)}: tómalo como una pista.`}</p>
+          {nuevo ? <DeDonde a={a} zona={cercano.zona} dato={cercano.dato} v={v} /> : <p className="mt-3 text-[0.95rem] text-tinta-2">{QUE_ES[cercano.dato.fuente]}, {fecha}.{cercano.dato.casos !== undefined && cercano.dato.casos < 30 && ` Solo hay ${cuantos(cercano.dato.casos)}: tómalo como una pista.`}</p>}
           <Rango dato={cercano.dato} v={v} />
         </>
       ) : <p className="mt-4">{nivel === 'pais' && v.operacion === 'alquiler' ? 'De toda España solo se publica el alquiler de pisos y casas juntos. Toca una provincia en el mapa para ver el de las casas, o elige «Pisos».' : `No hay ningún dato oficial de ${queBusca} aquí. Prueba con otra opción o con una zona mayor.`}</p>}
@@ -209,7 +229,7 @@ export function FichaCalle({ a, calle, v, sitio, cargando, alElegir }: { a: Alma
       ) : r ? (
         <>
           <p className="mt-4 text-[clamp(2.2rem,1.7rem+2vw,3.2rem)] font-semibold leading-none tracking-tight">{importe(r.media, v)}</p>
-          <p className="mt-1.5 text-[1.05rem]">{unidad(v)}, de media en la calle</p>
+          <p className="mt-1.5 text-[1.05rem]">{unidad(v)}, de media en la calle{v.contrato === 'nuevo' && ' si alquilas hoy (estimación)'}</p>
           {r.conDato > 1 && <p className="mt-3">Según el tramo, entre <strong>{importe(r.minimo, v)}</strong> y <strong>{importe(r.maximo, v)}</strong>.</p>}
         </>
       ) : <p className="mt-4" role="status">{cargando ? 'Cargando precios…' : `No hay alquileres de ${v.alquiler === 'piso' ? 'pisos' : 'casas'} suficientes en esta calle para dar un precio.`}</p>}

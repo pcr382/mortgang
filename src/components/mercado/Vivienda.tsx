@@ -6,20 +6,20 @@ import { useEstado } from '../../estado.tsx';
 import { duracion, euros, pct } from '../../lib/formato.ts';
 import { cuotaFrancesa } from '../../lib/motor.ts';
 import { COMUNIDADES, comunidadDe } from '../../lib/zonas.ts';
-import { datoCercano, enAnios, nivelDe, nombreClaro, type Almacen, type TipoAlquiler, type TipoCompra } from '../../lib/vivienda.ts';
+import { datoCercano, nivelDe, nombreClaro, type Almacen, type TipoAlquiler, type TipoCompra } from '../../lib/vivienda.ts';
 import { Campo, Cifra, Termino } from '../ui.tsx';
 
 const ANIOS = 30;
 
 export function Vivienda({ a, zonas, provincia, compra, alquiler, porMetroCalle }: {
   a: Almacen; zonas: string[]; provincia?: string; compra: TipoCompra; alquiler: TipoAlquiler;
-  /** Alquiler por m² de la calle elegida, si hay una */
+  /** Lo que cuesta hoy por m² en la calle elegida, si hay una */
   porMetroCalle?: number;
 }) {
   const { caso, cambiar } = useEstado();
   const [metros, setMetros] = useState(80);
   const venta = datoCercano(a, zonas, { operacion: 'compra', medida: 'm2', compra, alquiler });
-  const renta = datoCercano(a, zonas, { operacion: 'alquiler', medida: 'm2', compra, alquiler });
+  const renta = datoCercano(a, zonas, { operacion: 'alquiler', medida: 'm2', compra, alquiler, contrato: 'nuevo' });
   if (!venta || !renta) return null;
   const precio = Math.round((venta.dato.valor * metros) / 1000) * 1000;
   const mes = (porMetroCalle ?? renta.dato.valor) * metros;
@@ -39,7 +39,7 @@ export function Vivienda({ a, zonas, provincia, compra, alquiler, porMetroCalle 
         <div className="mt-6 grid gap-6 sm:grid-cols-3">
           <Cifra etiqueta="Comprarla costaría" valor={euros(precio)} nota={`Sin impuestos ni gastos.${de(venta.zona)}`} />
           <Cifra etiqueta="Con hipoteca pagarías" valor={`${euros(cuota)} al mes`} nota={`El 80 % a ${ANIOS} años, al ${pct(tipo)} fijo, la media de España.`} />
-          <Cifra etiqueta="Alquilarla costaría" valor={`${euros(mes)} al mes`} nota={`Alquileres de ${Math.floor(enAnios(renta.dato.fecha))}, ya firmados.${porMetroCalle ? ' Media de la calle.' : de(renta.zona)}`} />
+          <Cifra etiqueta="Alquilarla costaría" valor={`${euros(mes)} al mes`} nota={`Un contrato nuevo, según nuestra estimación.${porMetroCalle ? ' Media de la calle.' : de(renta.zona)}`} />
         </div>
         <p className="mt-6 max-w-[68ch]">El precio equivale a <strong>{duracion(Math.round(precio / mes))}</strong> de alquiler. Quien la compre para alquilarla sacaría un <strong>{pct((mes * 12 / precio) * 100)}</strong> al año de <Termino id="rentabilidad-bruta">rentabilidad bruta</Termino>, antes de gastos e impuestos.</p>
         <button type="button" className="boton boton-marca mt-5" onClick={simular}><Calculator aria-hidden className="size-5" />Simular esta hipoteca</button>

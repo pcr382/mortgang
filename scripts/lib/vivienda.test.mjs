@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { aTrimestre, escribirTrimestre, leerMunicipios, leerVentas, leerZonas } from './ministerio.mjs';
 import { crearBuscador, normalizar, ponerArticulo } from './nombres.mjs';
+import { leerBaleares } from './nuevos.mjs';
 import { leerSerpavi } from './serpavi.mjs';
 import { datosUrbanos, leerSeries, TABLAS_INE } from './urbanos.mjs';
 import { prepararAlquiler, validarAlquiler, validarCompra } from './vivienda.mjs';
@@ -127,6 +128,14 @@ test('SERPAVI: pisos y casas de cada zona', async () => {
   assert.deepEqual(Object.keys(f['04-s'].zonas), ['0401301', '0401301001']);
   assert.deepEqual(Object.keys(f.resumen.zonas).sort(), ['C01', 'P04']);
   await assert.rejects(leerSerpavi(xlsx([['Otra', [['x']]]])), /falta la hoja/);
+});
+
+test('Baleares: contratos nuevos de cada municipio', async () => {
+  const precios = [['PRECIOS MEDIOS'], [undefined, 'Codigo', 'UBICACIÓN', 'MEDIA 2025', 'MEDIA 2026'], [undefined, undefined, 'MALLORCA', 1400, 1500], [undefined, '07040', 'Palma', 1406.2, 1500], [undefined, '07004', 'Algaida', 1219, 1300], [undefined, undefined, 'ILLES BALEARS', 1390, 1450]];
+  const cuantos = [[undefined, undefined, undefined, 2025, 2026], [undefined, '07040', 'Palma', 2000, 2100], [undefined, '07004', 'Algaida', 13, 12], [undefined, undefined, 'TOTAL ILLES BALEARS', 4500, 4600]];
+  const d = await leerBaleares(xlsx([['PORTADA', []], ['PRECIO DE NUEVOS ALQUILERES', precios], ['N.º FIANZAS REGISTRADAS', cuantos]]));
+  // En Algaida hay muy pocos contratos
+  assert.deepEqual([d.anio, d.zonas], [2026, { '07040': [1500, 2100, 1406], P07: [1450, 4600, 1390] }]);
 });
 
 test('INE: municipios, barrios y alquiler por mes', async () => {

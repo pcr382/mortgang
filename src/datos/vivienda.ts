@@ -3,18 +3,18 @@
 import { pedirFichero } from '../carga.ts';
 import { energiaDe, type Energia, type FicheroEnergia } from '../lib/energia.ts';
 import { descifrar, type Mapa, type MapaCompacto } from '../lib/mapa.ts';
-import type { Almacen, Buscador, CompraProvincia, Espana, FilaAlquiler, Resumen } from '../lib/vivienda.ts';
+import type { Almacen, Buscador, CompraProvincia, Espana, FilaAlquiler, Nuevos, Resumen } from '../lib/vivienda.ts';
 
 const pedir = <T>(fichero: string, preparar?: (x: never) => unknown) => pedirFichero<T>(`vivienda/${fichero}`, preparar);
 const mapa = (f: string) => pedir<Mapa>(`mapa/${f}`, (x: MapaCompacto) => descifrar(x));
 type Zonas = { zonas: Record<string, FilaAlquiler> };
 
-export type Base = Pick<Almacen, 'resumen' | 'espana' | 'alquileres' | 'buscador'> & { mapa: Mapa };
+export type Base = Pick<Almacen, 'resumen' | 'espana' | 'alquileres' | 'buscador'> & { nuevos: Nuevos; mapa: Mapa };
 export async function cargarBase(): Promise<Base> {
-  const [resumen, espana, alquileres, buscador, m] = await Promise.all([
-    pedir<Resumen>('resumen'), pedir<Espana>('compra/ES'), pedir<Almacen['alquileres']>('alquiler/resumen'), pedir<Buscador>('buscador'), mapa('espana'),
+  const [resumen, espana, alquileres, nuevos, buscador, m] = await Promise.all([
+    pedir<Resumen>('resumen'), pedir<Espana>('compra/ES'), pedir<Almacen['alquileres']>('alquiler/resumen'), pedir<Nuevos>('alquiler/nuevos'), pedir<Buscador>('buscador'), mapa('espana'),
   ]);
-  return { resumen, espana, alquileres, buscador, mapa: m };
+  return { resumen, espana, alquileres, nuevos, buscador, mapa: m };
 }
 
 export interface DatosProvincia { compra: CompraProvincia; alquilerMunicipios: Record<string, FilaAlquiler>; mapa: Mapa }

@@ -4,7 +4,7 @@
 const PROGRAMA = `mortgang-${VERSION}`;
 const DATOS = 'mortgang-datos';
 /** Lo justo para que «Ayudas», «Mercado» y «Este piso» se abran por toda España; cada provincia se guarda al mirarla. */
-const PRIMEROS = ['resumen', 'buscador', 'ciudades', 'gastos', 'compra/ES', 'alquiler/resumen', 'mapa/espana'].map((f) => `/vivienda/${f}.json`).concat('/estado.json', '/ayudas/convocatorias.json', '/ayudas/normas.json');
+const PRIMEROS = ['resumen', 'buscador', 'ciudades', 'gastos', 'compra/ES', 'alquiler/resumen', 'alquiler/nuevos', 'mapa/espana'].map((f) => `/vivienda/${f}.json`).concat('/estado.json', '/ayudas/convocatorias.json', '/ayudas/normas.json');
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {

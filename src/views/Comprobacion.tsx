@@ -94,7 +94,7 @@ export function Comprobacion() {
           <ul>
             <li><strong>Euríbor, tipo oficial, depósitos:</strong> <EnlaceExterno href="https://data.ecb.europa.eu/">Banco Central Europeo</EnlaceExterno>.</li>
             <li><strong>Hipotecas y precios por comunidad:</strong> elaboración propia con datos del <EnlaceExterno href="https://www.ine.es/">Instituto Nacional de Estadística</EnlaceExterno>.</li>
-            <li><strong>Precios de compra y alquiler:</strong> Ministerio de Vivienda, Ministerio de Transportes e INE. En <a className="enlace" href="#/mercado">Mercado</a> se explica cada uno.</li>
+            <li><strong>Precios de compra y alquiler:</strong> Ministerio de Vivienda, Ministerio de Transportes, INE y, para los alquileres nuevos, seis comunidades autónomas. Donde no se publican, los estimamos y lo decimos. En <a className="enlace" href="#/mercado">Mercado</a> se explica cada uno.</li>
             <li><strong>Hipotecas por entidad:</strong> <EnlaceExterno href="https://clientebancario.bde.es/">Banco de España</EnlaceExterno>.</li>
             <li><strong>Leyes:</strong> <EnlaceExterno href="https://www.boe.es/buscar/act.php?id=BOE-A-2019-3814">Ley 5/2019, de contratos de crédito inmobiliario</EnlaceExterno>.</li>
             <li><strong>Ofertas e impuestos:</strong> revisados a mano. En la página de datos está la fecha.</li>

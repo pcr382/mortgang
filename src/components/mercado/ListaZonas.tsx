@@ -2,8 +2,8 @@
 import { ArrowDown, ArrowUp, Download } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { descargarTabla } from '../../descargar.ts';
-import { datoDe, nombreClaro, TIPOS_COMPRA, ventasDe, type Almacen, type Vista } from '../../lib/vivienda.ts';
-import { cambioPct, cuantos, importe, NOMBRES_COMPRA } from './comun.ts';
+import { datoDe, nombreClaro, TIPOS_COMPRA, ventasDe, type Almacen, type Contrato, type Vista } from '../../lib/vivienda.ts';
+import { cambioPct, cuantos, esEstimacion, importe, NOMBRES_COMPRA } from './comun.ts';
 
 type Orden = 'nombre' | 'valor' | 'cambio' | 'cuantos';
 const PRIMERAS = 12;
@@ -18,10 +18,11 @@ function exportar(a: Almacen, ids: string[], v: Vista, titulo: string) {
         datoDe(a, z, vista({ medida: 'm2', compra: t }))?.valor, ...(t === 'protegida' ? [] : [datoDe(a, z, vista({ medida: 'precio', compra: t }))?.valor]), ventasDe(a, z, t)?.ventas])]),
     ]
     : [
-      ['Código', 'Zona', ...['Pisos', 'Casas'].flatMap((t) => ['€ por m² al mes', 'cuarto más barato', 'cuarto más caro', '€ al mes', 'm²', 'alquileres'].map((x) => `${t}: ${x}`))],
+      ['Código', 'Zona', ...['Pisos', 'Casas'].flatMap((t) => ['contrato nuevo, € al mes', 'contrato nuevo, € por m² al mes', 'contrato nuevo, de dónde sale', 'en vigor, € al mes', 'en vigor, € por m² al mes', 'en vigor, cuarto más barato por m²', 'en vigor, cuarto más caro por m²', 'm²', 'alquileres en vigor'].map((x) => `${t}: ${x}`))],
       ...ids.map((z) => [z, nombreClaro(z, a.buscador), ...(['piso', 'casa'] as const).flatMap((t) => {
-        const m = datoDe(a, z, vista({ medida: 'm2', alquiler: t }));
-        return [m?.valor, m?.rango?.[0], m?.rango?.[1], datoDe(a, z, vista({ medida: 'precio', alquiler: t }))?.valor, m?.tamano, m?.casos];
+        const de = (contrato: Contrato, medida: Vista['medida']) => datoDe(a, z, vista({ contrato, medida, alquiler: t }));
+        const [mes, m] = [de('nuevo', 'precio'), de('vigente', 'm2')];
+        return [mes?.valor, de('nuevo', 'm2')?.valor, mes && (esEstimacion(mes) ? 'Estimación' : 'Contratos publicados'), de('vigente', 'precio')?.valor, m?.valor, m?.rango?.[0], m?.rango?.[1], m?.tamano, m?.casos];
       })]),
     ];
   return descargarTabla(`${titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')}-${v.operacion}.csv`, filas);
@@ -32,9 +33,11 @@ export function ListaZonas({ a, ids, v, titulo, seleccion, alElegir }: { a: Alma
   const [todas, setTodas] = useState(false);
   const filas = useMemo(() => ids.map((id) => {
     const d = datoDe(a, id, v);
-    return { id, nombre: nombreClaro(id, a.buscador), valor: d?.valor, cambio: d?.variacion, cuantos: v.operacion === 'compra' ? ventasDe(a, id, v.compra)?.ventas : d?.casos };
+    return { id, nombre: nombreClaro(id, a.buscador), valor: d?.valor, estimado: esEstimacion(d), cambio: d?.variacion, cuantos: v.operacion === 'compra' ? ventasDe(a, id, v.compra)?.ventas : d?.casos };
   }), [a, ids, v]);
   const conDato = filas.filter((f) => f.valor !== undefined).length;
+  const nuevos = v.operacion === 'alquiler' && v.contrato === 'nuevo';
+  const estimados = filas.filter((f) => f.estimado).length;
   const hay = (k: 'cambio' | 'cuantos') => filas.some((f) => f[k] !== undefined);
   // Si ningún municipio de la lista tiene precio, por lo menos se ordena por ventas
   const real: Orden = orden === 'valor' && !conDato ? 'cuantos' : orden;
@@ -65,19 +68,20 @@ export function ListaZonas({ a, ids, v, titulo, seleccion, alElegir }: { a: Alma
         <h2>{titulo}</h2>
         <button type="button" className="boton boton-mini" onClick={() => void exportar(a, ids, v, titulo)}><Download aria-hidden className="size-4" />Descargar para Excel</button>
       </div>
-      {conDato < ids.length && <p className="mt-2 max-w-[68ch] text-tinta-2">{conDato ? `Hay precio oficial en ${cuantos(conDato)} de ${cuantos(ids.length)}.` : 'Ninguna tiene un precio propio publicado.'}</p>}
+      {nuevos && conDato > 0 && <p className="mt-2 max-w-[68ch] text-tinta-2">Lo que cuesta un contrato nuevo. {estimados === conDato ? 'Son estimaciones nuestras.' : estimados ? `En ${cuantos(conDato - estimados)} sale de los contratos firmados; las que llevan un asterisco son estimaciones nuestras.` : 'Sale de los contratos firmados.'}{conDato < ids.length && ` De ${cuantos(ids.length - conDato)} no hay datos.`}</p>}
+      {!(nuevos && conDato > 0) && conDato < ids.length && <p className="mt-2 max-w-[68ch] text-tinta-2">{conDato ? `Hay precio oficial en ${cuantos(conDato)} de ${cuantos(ids.length)}.` : 'Ninguna tiene un precio propio publicado.'}</p>}
       <div className="panel mt-4 overflow-x-auto px-2 py-1 sm:px-4">
         <table className="tabla">
           <thead><tr>
             <th aria-sort={orden_('nombre')}>{cab('nombre', 'Zona')}</th><th aria-sort={orden_('valor')}>{cab('valor', v.medida === 'm2' ? 'Por m²' : v.operacion === 'compra' ? 'Vivienda' : 'Al mes')}</th>
             {hay('cambio') && <th aria-sort={orden_('cambio')}>{cab('cambio', 'En un año')}</th>}
-            {hay('cuantos') && <th aria-sort={orden_('cuantos')} className="max-sm:hidden">{cab('cuantos', v.operacion === 'compra' ? 'Ventas en un año' : 'Alquileres')}</th>}
+            {hay('cuantos') && <th aria-sort={orden_('cuantos')} className="max-sm:hidden">{cab('cuantos', v.operacion === 'compra' ? 'Ventas en un año' : nuevos ? 'Contratos' : 'Alquileres')}</th>}
           </tr></thead>
           <tbody>
             {visibles.map((f) => (
               <tr key={f.id} className={f.id === seleccion ? 'bg-marca-suave' : undefined}>
                 <td><button type="button" className="enlace min-h-9 text-left leading-tight" onClick={() => alElegir(f.id)}>{f.nombre}</button></td>
-                <td className="font-semibold">{f.valor === undefined ? '—' : importe(f.valor, v)}</td>
+                <td className="font-semibold">{f.valor === undefined ? '—' : importe(f.valor, v)}{f.estimado && estimados < conDato && <span className="font-normal text-tinta-2">*</span>}</td>
                 {hay('cambio') && <td>{f.cambio === undefined ? '—' : cambioPct(f.cambio)}</td>}
                 {hay('cuantos') && <td className="max-sm:hidden">{f.cuantos === undefined ? '—' : cuantos(f.cuantos)}</td>}
               </tr>

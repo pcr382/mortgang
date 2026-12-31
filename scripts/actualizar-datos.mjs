@@ -4,7 +4,7 @@
 // anterior y se avisa; la web nunca se queda sin datos ni publica disparates.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { actualizarConvocatorias, actualizarNormas } from './lib/actualizar-ayudas.mjs';
-import { actualizarAlquiler, actualizarCompra, actualizarEnergia, actualizarGastos } from './lib/actualizar-vivienda.mjs';
+import { actualizarAlquiler, actualizarCompra, actualizarEnergia, actualizarGastos, actualizarNuevos } from './lib/actualizar-vivienda.mjs';
 import { datosBce } from './lib/bce.mjs';
 import { hipotecasPorEntidad } from './lib/bde.mjs';
 import { datosIne } from './lib/ine.mjs';
@@ -64,6 +64,8 @@ const resultados = await Promise.all([
   suelta('bdns', 'Base de Datos Nacional de Subvenciones', actualizarConvocatorias),
   suelta('boe', 'BOE (leyes de impuestos)', actualizarNormas),
 ]);
+// Después de SERPAVI, porque sale de sus cifras
+resultados.push(await suelta('nuevos', 'Comunidades autónomas e INE (contratos nuevos de alquiler)', actualizarNuevos));
 // Al final y sola: los certificados son 90 MB, y cada fuente apunta su versión en el mismo fichero
 resultados.push(await suelta('energia', 'Comunidad de Madrid (certificados energéticos)', actualizarEnergia));
 for (const r of resultados) console.log(`${r.nombre}: ${r.estado}`);
