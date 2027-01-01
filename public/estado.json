@@ -18,9 +18,8 @@
    "cambio": "2026-12-25"
   },
   "alquiler": {
-   "mirada": "2026-12-31",
-   "cambio": "2026-12-25",
-   "fallo": true
+   "mirada": "2027-01-01",
+   "cambio": "2026-12-25"
   },
   "gastos": {
    "mirada": "2027-01-01",
